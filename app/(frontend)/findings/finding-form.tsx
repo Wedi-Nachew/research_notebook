@@ -1,0 +1,147 @@
+"use client";
+
+import { useActionState } from "react";
+import type { FindingFormState } from "./actions";
+
+interface InterviewOption {
+  id: number;
+  participantCode: string;
+  campus: string;
+}
+
+const initialState: FindingFormState = { error: null };
+
+export function FindingForm({
+  action,
+  interviews,
+  initialValues,
+  submitLabel,
+}: {
+  action: (
+    prevState: FindingFormState,
+    formData: FormData,
+  ) => Promise<FindingFormState>;
+  interviews: InterviewOption[];
+  initialValues?: {
+    code: string;
+    title: string;
+    description: string;
+    notes: string;
+    selectedInterviewIds: number[];
+  };
+  submitLabel: string;
+}) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
+  const selectedSet = new Set(initialValues?.selectedInterviewIds ?? []);
+
+  return (
+    <form
+      action={formAction}
+      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+    >
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="finding-code" className="text-sm font-medium text-slate-800">
+            Code
+          </label>
+          <input
+            id="finding-code"
+            name="code"
+            type="text"
+            required
+            defaultValue={initialValues?.code ?? ""}
+            placeholder="F-01"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1 sm:col-span-2">
+          <label htmlFor="finding-title" className="text-sm font-medium text-slate-800">
+            Title
+          </label>
+          <input
+            id="finding-title"
+            name="title"
+            type="text"
+            required
+            defaultValue={initialValues?.title ?? ""}
+            placeholder="e.g. Proctors lose faults at shift handover"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="finding-description" className="text-sm font-medium text-slate-800">
+          Description
+        </label>
+        <textarea
+          id="finding-description"
+          name="description"
+          rows={3}
+          required
+          defaultValue={initialValues?.description ?? ""}
+          placeholder="Evidence and summary of what interviews/observations showed..."
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="finding-notes" className="text-sm font-medium text-slate-800">
+          Notes (optional)
+        </label>
+        <textarea
+          id="finding-notes"
+          name="notes"
+          rows={2}
+          defaultValue={initialValues?.notes ?? ""}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+        />
+      </div>
+
+      {interviews.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium text-slate-800">
+            Supporting interviews
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {interviews.map((iv) => (
+              <label
+                key={iv.id}
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800"
+              >
+                <input
+                  type="checkbox"
+                  name="interviews"
+                  value={iv.id}
+                  defaultChecked={selectedSet.has(iv.id)}
+                />
+                <span className="font-mono">{iv.participantCode}</span>
+                <span className="text-slate-500">({iv.campus})</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {state.error && (
+        <p
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          {state.error}
+        </p>
+      )}
+
+      <div>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+        >
+          {isPending ? "Saving..." : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}
