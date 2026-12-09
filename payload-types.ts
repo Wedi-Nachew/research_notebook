@@ -68,6 +68,12 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    'interview-guides': InterviewGuide;
+    interviews: Interview;
+    findings: Finding;
+    requirements: Requirement;
+    questionnaires: Questionnaire;
+    responses: Response;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,6 +82,12 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    'interview-guides': InterviewGuidesSelect<false> | InterviewGuidesSelect<true>;
+    interviews: InterviewsSelect<false> | InterviewsSelect<true>;
+    findings: FindingsSelect<false> | FindingsSelect<true>;
+    requirements: RequirementsSelect<false> | RequirementsSelect<true>;
+    questionnaires: QuestionnairesSelect<false> | QuestionnairesSelect<true>;
+    responses: ResponsesSelect<false> | ResponsesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -145,6 +157,156 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interview-guides".
+ */
+export interface InterviewGuide {
+  id: number;
+  title: string;
+  group: 'A' | 'B' | 'C' | 'D' | 'E';
+  goal: string;
+  questions: {
+    order: number;
+    text: string;
+    probes?: string | null;
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interviews".
+ */
+export interface Interview {
+  id: number;
+  /**
+   * Use an anonymized code such as P-A-01 or P-D-02. NEVER enter a real name.
+   */
+  participantCode: string;
+  guide: number | InterviewGuide;
+  date: string;
+  campus: string;
+  participantRole: string;
+  /**
+   * Initials or names of the team interviewers.
+   */
+  interviewers: string;
+  consentGiven: boolean;
+  /**
+   * Record whether verbal permission was given. Do NOT upload or store audio files here.
+   */
+  audioRecorded: boolean;
+  status: 'draft' | 'complete';
+  answers?:
+    | {
+        questionText: string;
+        notes?: string | null;
+        keyQuote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  summary?: string | null;
+  themes?: (number | Finding)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "findings".
+ */
+export interface Finding {
+  id: number;
+  /**
+   * Finding ID, e.g. F-01, F-02.
+   */
+  code: string;
+  title: string;
+  description: string;
+  interviews?: (number | Interview)[] | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requirements".
+ */
+export interface Requirement {
+  id: number;
+  /**
+   * Requirement ID, e.g. FR-01 or NFR-01.
+   */
+  code: string;
+  statement: string;
+  type: 'functional' | 'non-functional';
+  priority: 'must' | 'should' | 'could' | 'wont';
+  status: 'draft' | 'proposed' | 'approved' | 'deferred';
+  findings?: (number | Finding)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "questionnaires".
+ */
+export interface Questionnaire {
+  id: number;
+  title: string;
+  /**
+   * URL path segment, e.g. student-survey (served at /q/student-survey).
+   */
+  slug: string;
+  introText: string;
+  status: 'draft' | 'open' | 'closed';
+  sections: {
+    title: string;
+    description?: string | null;
+    questions: {
+      type: 'single' | 'multi' | 'scale' | 'text';
+      text: string;
+      required?: boolean | null;
+      options?:
+        | {
+            label: string;
+            id?: string | null;
+          }[]
+        | null;
+      scaleMinLabel?: string | null;
+      scaleMaxLabel?: string | null;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Anonymous questionnaire submissions. No IP addresses, user agents, or personal identifiers are stored.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "responses".
+ */
+export interface Response {
+  id: number;
+  questionnaire: number | Questionnaire;
+  submittedAt: string;
+  /**
+   * JSON map keyed by question ID.
+   */
+  answers:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -166,10 +328,35 @@ export interface PayloadKv {
  */
 export interface PayloadLockedDocument {
   id: number;
-  document?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
+  document?:
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'interview-guides';
+        value: number | InterviewGuide;
+      } | null)
+    | ({
+        relationTo: 'interviews';
+        value: number | Interview;
+      } | null)
+    | ({
+        relationTo: 'findings';
+        value: number | Finding;
+      } | null)
+    | ({
+        relationTo: 'requirements';
+        value: number | Requirement;
+      } | null)
+    | ({
+        relationTo: 'questionnaires';
+        value: number | Questionnaire;
+      } | null)
+    | ({
+        relationTo: 'responses';
+        value: number | Response;
+      } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
@@ -236,6 +423,125 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interview-guides_select".
+ */
+export interface InterviewGuidesSelect<T extends boolean = true> {
+  title?: T;
+  group?: T;
+  goal?: T;
+  questions?:
+    | T
+    | {
+        order?: T;
+        text?: T;
+        probes?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interviews_select".
+ */
+export interface InterviewsSelect<T extends boolean = true> {
+  participantCode?: T;
+  guide?: T;
+  date?: T;
+  campus?: T;
+  participantRole?: T;
+  interviewers?: T;
+  consentGiven?: T;
+  audioRecorded?: T;
+  status?: T;
+  answers?:
+    | T
+    | {
+        questionText?: T;
+        notes?: T;
+        keyQuote?: T;
+        id?: T;
+      };
+  summary?: T;
+  themes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "findings_select".
+ */
+export interface FindingsSelect<T extends boolean = true> {
+  code?: T;
+  title?: T;
+  description?: T;
+  interviews?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requirements_select".
+ */
+export interface RequirementsSelect<T extends boolean = true> {
+  code?: T;
+  statement?: T;
+  type?: T;
+  priority?: T;
+  status?: T;
+  findings?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "questionnaires_select".
+ */
+export interface QuestionnairesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  introText?: T;
+  status?: T;
+  sections?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        questions?:
+          | T
+          | {
+              type?: T;
+              text?: T;
+              required?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              scaleMinLabel?: T;
+              scaleMaxLabel?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "responses_select".
+ */
+export interface ResponsesSelect<T extends boolean = true> {
+  questionnaire?: T;
+  submittedAt?: T;
+  answers?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

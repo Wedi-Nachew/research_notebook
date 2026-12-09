@@ -1,0 +1,912 @@
+{
+  "interviewGuides": [
+    {
+      "group": "A",
+      "title": "Interview A — Facility / Maintenance Office head",
+      "goal": "understand authority, process, rules, and what \"success\" means for the office.",
+      "questions": [
+        {
+          "order": 1,
+          "text": "What are the main responsibilities of this office? Which campuses and which types of facilities do you cover?",
+          "probes": ""
+        },
+        {
+          "order": 2,
+          "text": "Walk us through what happens from the moment a fault is reported until it is considered fixed. Who does what at each step?",
+          "probes": ""
+        },
+        {
+          "order": 3,
+          "text": "Through which channels do reports reach you today (phone, in person, written, through proctors, through department heads)? Which channel is most common?",
+          "probes": ""
+        },
+        {
+          "order": 4,
+          "text": "How are faults grouped (electrical, plumbing, water supply, furniture, sanitation, network, other)? Who decides the category and priority?",
+          "probes": ""
+        },
+        {
+          "order": 5,
+          "text": "What counts as an emergency? Are there target times for response and repair today, formal or informal? What would be realistic ones?",
+          "probes": ""
+        },
+        {
+          "order": 6,
+          "text": "What happens when a fault is not fixed on time? Who is told, and who can overrule?",
+          "probes": ""
+        },
+        {
+          "order": 7,
+          "text": "How many technicians do you have per campus and per specialty? How is work assigned to them?",
+          "probes": ""
+        },
+        {
+          "order": 8,
+          "text": "What records do you keep today (paper, spreadsheets)? Could we see a sample, with names removed?",
+          "probes": ""
+        },
+        {
+          "order": 9,
+          "text": "What are the biggest problems you face in handling faults? Please give a recent example.",
+          "probes": ""
+        },
+        {
+          "order": 10,
+          "text": "What reports or numbers would you like to see each week or month?",
+          "probes": ""
+        },
+        {
+          "order": 11,
+          "text": "Which parts of the work must stay under human decision-making even if a system exists?",
+          "probes": ""
+        },
+        {
+          "order": 12,
+          "text": "Who must approve a new system like this, and what concerns would they have (cost, training, data, workload)?",
+          "probes": ""
+        },
+        {
+          "order": 13,
+          "text": "What would make you trust and actually use such a system?",
+          "probes": ""
+        }
+      ]
+    },
+    {
+      "group": "B",
+      "title": "Interview B — Campus or category coordinators",
+      "goal": "define the coordinator role, assignment rules, and escalation expectations.",
+      "questions": [
+        {
+          "order": 1,
+          "text": "Which campus or category are you responsible for? What decisions do you make daily?",
+          "probes": ""
+        },
+        {
+          "order": 2,
+          "text": "How do you learn about a new fault? How often do you find out late or not at all?",
+          "probes": ""
+        },
+        {
+          "order": 3,
+          "text": "How do you decide whom to assign a fault to? What information do you need before you can assign it (location, photo, description, urgency)?",
+          "probes": ""
+        },
+        {
+          "order": 4,
+          "text": "How do you know whether a technician has started or finished? How do you follow up?",
+          "probes": ""
+        },
+        {
+          "order": 5,
+          "text": "How do you handle several reports of the same fault?",
+          "probes": ""
+        },
+        {
+          "order": 6,
+          "text": "When a repair needs a part or a budget approval, what happens to the request? How long does that stage take?",
+          "probes": ""
+        },
+        {
+          "order": 7,
+          "text": "Which faults are most frequent, and which take the longest? Why?",
+          "probes": ""
+        },
+        {
+          "order": 8,
+          "text": "What should happen when a fault stays unresolved for too long? Who should be alerted, after how many hours or days?",
+          "probes": ""
+        },
+        {
+          "order": 9,
+          "text": "What information on a dashboard would help you most (open faults by building, overdue faults, workload per technician)?",
+          "probes": ""
+        },
+        {
+          "order": 10,
+          "text": "What would you need to see to trust that a fault was truly fixed?",
+          "probes": ""
+        },
+        {
+          "order": 11,
+          "text": "How comfortable are you and your staff using phones or computers for work? Which devices and apps do you already use?",
+          "probes": ""
+        }
+      ]
+    },
+    {
+      "group": "C",
+      "title": "Interview C — Technicians",
+      "goal": "understand the real work conditions and what a technician-facing screen must show.",
+      "questions": [
+        {
+          "order": 1,
+          "text": "What type of work do you do and which buildings or campuses do you cover?",
+          "probes": ""
+        },
+        {
+          "order": 2,
+          "text": "How do you receive a new job today? What information do you get, and what is usually missing?",
+          "probes": ""
+        },
+        {
+          "order": 3,
+          "text": "Tell us about the last fault you fixed. How did you find out, how did you reach the place, and what happened after you finished?",
+          "probes": ""
+        },
+        {
+          "order": 4,
+          "text": "How do you handle several urgent jobs at once? Who sets the order?",
+          "probes": ""
+        },
+        {
+          "order": 5,
+          "text": "What stops you from finishing a job on time (missing parts, access to the room, waiting for approval, unclear location)?",
+          "probes": ""
+        },
+        {
+          "order": 6,
+          "text": "How do you report that a job is finished? Does anyone confirm it?",
+          "probes": ""
+        },
+        {
+          "order": 7,
+          "text": "Have you been blamed for delays that you could not control? How could a record help or hurt you?",
+          "probes": ""
+        },
+        {
+          "order": 8,
+          "text": "Do you own a smartphone? Which kind, and do you have mobile data? Do you have signal where you work?",
+          "probes": ""
+        },
+        {
+          "order": 9,
+          "text": "If you could update a job from your phone in less than a minute, which updates would you most want to make (started, finished, waiting for parts, photo)?",
+          "probes": ""
+        },
+        {
+          "order": 10,
+          "text": "What would make a system annoying or impossible to use in your daily work?",
+          "probes": ""
+        }
+      ]
+    },
+    {
+      "group": "D",
+      "title": "Interview D — Dormitory proctors",
+      "goal": "understand the front-line reporting channel and why reports get lost.",
+      "questions": [
+        {
+          "order": 1,
+          "text": "Which dormitory or block do you supervise, and how many students live there? How are your shifts organized?",
+          "probes": ""
+        },
+        {
+          "order": 2,
+          "text": "How do students report a fault to you? Verbally, in writing, by phone? How many reports do you receive in a typical week?",
+          "probes": ""
+        },
+        {
+          "order": 3,
+          "text": "What do you do after receiving a report? Whom do you tell, and how?",
+          "probes": ""
+        },
+        {
+          "order": 4,
+          "text": "Do you use a logbook? What is written in it, and who reads it?",
+          "probes": ""
+        },
+        {
+          "order": 5,
+          "text": "How do you pass open faults to the next proctor on shift? Tell us about a time when something was missed.",
+          "probes": ""
+        },
+        {
+          "order": 6,
+          "text": "How do you know whether a reported fault was fixed? How do you tell the student?",
+          "probes": ""
+        },
+        {
+          "order": 7,
+          "text": "Which faults repeat most often? Which stay unresolved longest?",
+          "probes": ""
+        },
+        {
+          "order": 8,
+          "text": "How do you handle several students reporting the same fault?",
+          "probes": ""
+        },
+        {
+          "order": 9,
+          "text": "Have students complained that nothing happened after they reported? What did you say?",
+          "probes": ""
+        },
+        {
+          "order": 10,
+          "text": "What would make your work easier (a list of open faults, alerts, a way to forward photos)?",
+          "probes": ""
+        },
+        {
+          "order": 11,
+          "text": "Would you be willing to confirm student identities when they register on a new system? How would you do it?",
+          "probes": ""
+        },
+        {
+          "order": 12,
+          "text": "What concerns would you have about students reporting directly instead of through you?",
+          "probes": ""
+        }
+      ]
+    },
+    {
+      "group": "E",
+      "title": "Interview E — ICT directorate / registrar",
+      "goal": "settle identity verification, hosting, and data rules early.",
+      "questions": [
+        {
+          "order": 1,
+          "text": "Does the university have a central student or staff directory or portal? Who manages it?",
+          "probes": ""
+        },
+        {
+          "order": 2,
+          "text": "Would a verified list of student IDs, dormitories, and campuses be available to a student project? What approval is needed?",
+          "probes": ""
+        },
+        {
+          "order": 3,
+          "text": "If not, what would be an acceptable way to verify that someone is a student or staff member (ID number, institutional email, proctor approval)?",
+          "probes": ""
+        },
+        {
+          "order": 4,
+          "text": "Can the university host a small web service on its own server? What are the requirements (server specifications, uptime, domain, security review)?",
+          "probes": ""
+        },
+        {
+          "order": 5,
+          "text": "Is there internal Wi-Fi or a campus network that could help or restrict mobile access?",
+          "probes": ""
+        },
+        {
+          "order": 6,
+          "text": "What rules apply to storing personal data of students and staff (policies, retention, consent)?",
+          "probes": ""
+        },
+        {
+          "order": 7,
+          "text": "Who maintains such a system after the students graduate? Under which office could it be adopted?",
+          "probes": ""
+        },
+        {
+          "order": 8,
+          "text": "Are there existing systems with which this should not conflict or could later connect?",
+          "probes": ""
+        }
+      ]
+    }
+  ],
+  "questionnaire": {
+    "title": "MU FacilityCare — Student Questionnaire",
+    "slug": "student-survey",
+    "introText": "We are final-year Software Engineering students at Mekelle University working on a system for reporting and tracking facility faults. We would like to ask you about how faults are reported and fixed today. Taking part is voluntary, you may skip any question or stop at any time, and your answers will be used only for this project. We will not publish your name; results will be reported in groups. May we take notes (and, with your permission, record audio)?",
+    "status": "open",
+    "sections": [
+      {
+        "title": "Section A – About you",
+        "questions": [
+          {
+            "id": "q-01",
+            "order": 1,
+            "type": "single",
+            "text": "Which campus do you live on?",
+            "required": true,
+            "options": [
+              {
+                "label": "Endayesus"
+              },
+              {
+                "label": "Adi Haki"
+              },
+              {
+                "label": "Ayder"
+              },
+              {
+                "label": "Kalamino"
+              },
+              {
+                "label": "Other"
+              }
+            ]
+          },
+          {
+            "id": "q-02",
+            "order": 2,
+            "type": "single",
+            "text": "Where do you live?",
+            "required": true,
+            "options": [
+              {
+                "label": "University dormitory"
+              },
+              {
+                "label": "Private rental"
+              },
+              {
+                "label": "Home"
+              },
+              {
+                "label": "Other"
+              }
+            ]
+          },
+          {
+            "id": "q-03",
+            "order": 3,
+            "type": "single",
+            "text": "Year of study?",
+            "required": true,
+            "options": [
+              {
+                "label": "1st"
+              },
+              {
+                "label": "2nd"
+              },
+              {
+                "label": "3rd"
+              },
+              {
+                "label": "4th"
+              },
+              {
+                "label": "5th or higher"
+              },
+              {
+                "label": "Postgraduate"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Section B – Faults you have experienced",
+        "questions": [
+          {
+            "id": "q-04",
+            "order": 4,
+            "type": "single",
+            "text": "In the past 12 months, did you experience a facility fault (a problem with a building, room, or service) in your dormitory, classroom, or campus? (If No, skip to Section F.)",
+            "required": true,
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "q-05",
+            "order": 5,
+            "type": "multi",
+            "text": "Which types of fault have you experienced? (Select all)",
+            "required": false,
+            "options": [
+              {
+                "label": "Electricity"
+              },
+              {
+                "label": "Water supply"
+              },
+              {
+                "label": "Plumbing or toilets"
+              },
+              {
+                "label": "Furniture or doors and windows"
+              },
+              {
+                "label": "Network or internet"
+              },
+              {
+                "label": "Cleanliness and waste"
+              },
+              {
+                "label": "Safety (locks, lighting)"
+              },
+              {
+                "label": "Other"
+              }
+            ]
+          },
+          {
+            "id": "q-06",
+            "order": 6,
+            "type": "single",
+            "text": "How often do faults like this occur where you live or study?",
+            "required": false,
+            "options": [
+              {
+                "label": "Weekly"
+              },
+              {
+                "label": "Monthly"
+              },
+              {
+                "label": "A few times a semester"
+              },
+              {
+                "label": "Rarely"
+              }
+            ]
+          },
+          {
+            "id": "q-07",
+            "order": 7,
+            "type": "scale",
+            "text": "How serious were the problems for you?",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 (minor)",
+            "scaleMaxLabel": "5 (very serious)"
+          }
+        ]
+      },
+      {
+        "title": "Section C – Reporting a fault",
+        "questions": [
+          {
+            "id": "q-08",
+            "order": 8,
+            "type": "multi",
+            "text": "Did you report your last fault? (Select Yes, or select all reasons why you did not report it.)",
+            "required": true,
+            "options": [
+              {
+                "label": "Yes (I reported it)"
+              },
+              {
+                "label": "No — Did not know whom to tell"
+              },
+              {
+                "label": "No — Believed nothing would happen"
+              },
+              {
+                "label": "No — Did not want to bother anyone"
+              },
+              {
+                "label": "No — Afraid of blame"
+              },
+              {
+                "label": "No — Someone else reported it"
+              },
+              {
+                "label": "No — Other"
+              }
+            ]
+          },
+          {
+            "id": "q-09",
+            "order": 9,
+            "type": "single",
+            "text": "How did you report it?",
+            "required": false,
+            "options": [
+              {
+                "label": "Told the proctor"
+              },
+              {
+                "label": "Wrote in a logbook"
+              },
+              {
+                "label": "Phoned someone"
+              },
+              {
+                "label": "Told a department office"
+              },
+              {
+                "label": "Told a coordinator or technician directly"
+              },
+              {
+                "label": "Other"
+              }
+            ]
+          },
+          {
+            "id": "q-10",
+            "order": 10,
+            "type": "scale",
+            "text": "How easy was it to report?",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 (very difficult)",
+            "scaleMaxLabel": "5 (very easy)"
+          },
+          {
+            "id": "q-11",
+            "order": 11,
+            "type": "single",
+            "text": "Did you know whom to contact?",
+            "required": false,
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "Partly"
+              },
+              {
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "q-12",
+            "order": 12,
+            "type": "single",
+            "text": "Did you ever hear or see that others had already reported the same fault?",
+            "required": false,
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "No"
+              },
+              {
+                "label": "Not sure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Section D – What happened afterwards",
+        "questions": [
+          {
+            "id": "q-13",
+            "order": 13,
+            "type": "single",
+            "text": "Did anyone confirm that your report was received?",
+            "required": false,
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "q-14",
+            "order": 14,
+            "type": "single",
+            "text": "How long did it take until someone came to check or fix the fault?",
+            "required": false,
+            "options": [
+              {
+                "label": "Same day"
+              },
+              {
+                "label": "1–3 days"
+              },
+              {
+                "label": "4–7 days"
+              },
+              {
+                "label": "More than a week"
+              },
+              {
+                "label": "It was never fixed"
+              },
+              {
+                "label": "Don't know"
+              }
+            ]
+          },
+          {
+            "id": "q-15",
+            "order": 15,
+            "type": "single",
+            "text": "Were you told what was happening with your report?",
+            "required": false,
+            "options": [
+              {
+                "label": "Always"
+              },
+              {
+                "label": "Sometimes"
+              },
+              {
+                "label": "Never"
+              }
+            ]
+          },
+          {
+            "id": "q-16",
+            "order": 16,
+            "type": "single",
+            "text": "Was the fault fixed properly the first time?",
+            "required": false,
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "Partly"
+              },
+              {
+                "label": "No"
+              },
+              {
+                "label": "Not fixed"
+              }
+            ]
+          },
+          {
+            "id": "q-17",
+            "order": 17,
+            "type": "single",
+            "text": "How many times did you have to report or ask again?",
+            "required": false,
+            "options": [
+              {
+                "label": "0"
+              },
+              {
+                "label": "1"
+              },
+              {
+                "label": "2–3"
+              },
+              {
+                "label": "More than 3"
+              }
+            ]
+          },
+          {
+            "id": "q-18",
+            "order": 18,
+            "type": "scale",
+            "text": "How satisfied were you with how the fault was handled?",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 (very dissatisfied)",
+            "scaleMaxLabel": "5 (very satisfied)"
+          }
+        ]
+      },
+      {
+        "title": "Section E – Your needs",
+        "questions": [
+          {
+            "id": "q-19",
+            "order": 19,
+            "type": "scale",
+            "text": "I would report faults more often if I could do it from my phone.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-20",
+            "order": 20,
+            "type": "scale",
+            "text": "I want to see the status of my report (received, assigned, in progress, fixed).",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-21",
+            "order": 21,
+            "type": "scale",
+            "text": "I want to receive a notification when someone is assigned or when the fault is fixed.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-22",
+            "order": 22,
+            "type": "scale",
+            "text": "I want to attach a photo of the problem.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-23",
+            "order": 23,
+            "type": "scale",
+            "text": "I want to see faults already reported in my building before I report one.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-24",
+            "order": 24,
+            "type": "scale",
+            "text": "I want to confirm that a fault is really fixed before the report is closed.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-25",
+            "order": 25,
+            "type": "scale",
+            "text": "I would worry about privacy if my name was linked to my reports.",
+            "required": false,
+            "options": [],
+            "scaleMinLabel": "1 = Strongly disagree",
+            "scaleMaxLabel": "5 = Strongly agree"
+          },
+          {
+            "id": "q-26",
+            "order": 26,
+            "type": "text",
+            "text": "Rank these features from most to least important to you: (Easy reporting, Status tracking, Photo upload, Notifications, Seeing others' reports, Anonymous reporting option, Rating the repair)",
+            "required": false,
+            "options": []
+          }
+        ],
+        "description": "Please rate your agreement with each statement (1–5):"
+      },
+      {
+        "title": "Section F – Your phone and connectivity",
+        "questions": [
+          {
+            "id": "q-27",
+            "order": 27,
+            "type": "single",
+            "text": "What phone do you mainly use?",
+            "required": true,
+            "options": [
+              {
+                "label": "Android smartphone"
+              },
+              {
+                "label": "iPhone"
+              },
+              {
+                "label": "Basic phone (no internet)"
+              },
+              {
+                "label": "No phone"
+              }
+            ]
+          },
+          {
+            "id": "q-28",
+            "order": 28,
+            "type": "single",
+            "text": "How do you usually connect to the internet?",
+            "required": false,
+            "options": [
+              {
+                "label": "Mobile data"
+              },
+              {
+                "label": "University Wi-Fi"
+              },
+              {
+                "label": "Both"
+              },
+              {
+                "label": "Rarely connected"
+              }
+            ]
+          },
+          {
+            "id": "q-29",
+            "order": 29,
+            "type": "single",
+            "text": "How would you describe your mobile data situation?",
+            "required": false,
+            "options": [
+              {
+                "label": "Enough for daily use"
+              },
+              {
+                "label": "Limited, buy small packages"
+              },
+              {
+                "label": "Very limited or none"
+              }
+            ]
+          },
+          {
+            "id": "q-30",
+            "order": 30,
+            "type": "single",
+            "text": "Which language would you prefer for the app?",
+            "required": false,
+            "options": [
+              {
+                "label": "English"
+              },
+              {
+                "label": "Tigrinya"
+              },
+              {
+                "label": "Amharic"
+              },
+              {
+                "label": "No preference"
+              }
+            ]
+          },
+          {
+            "id": "q-31",
+            "order": 31,
+            "type": "single",
+            "text": "Which would you prefer?",
+            "required": false,
+            "options": [
+              {
+                "label": "Android app"
+              },
+              {
+                "label": "Website in the phone browser"
+              },
+              {
+                "label": "Either"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Section G – In your own words",
+        "questions": [
+          {
+            "id": "q-32",
+            "order": 32,
+            "type": "text",
+            "text": "What is the biggest problem you face when a facility in your dormitory or campus breaks?",
+            "required": false,
+            "options": []
+          },
+          {
+            "id": "q-33",
+            "order": 33,
+            "type": "text",
+            "text": "What one thing would make reporting and fixing faults better at Mekelle University?",
+            "required": false,
+            "options": []
+          }
+        ]
+      }
+    ]
+  }
+}
