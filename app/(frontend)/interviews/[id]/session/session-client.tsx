@@ -1,0 +1,495 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  saveInterviewSessionAction,
+  type SaveSessionInput,
+} from "../../actions";
+
+export interface SessionAnswerItem {
+  id?: string;
+  questionText: string;
+  probes: string;
+  notes: string;
+  keyQuote: string;
+}
+
+interface InterviewSessionClientProps {
+  interviewId: number;
+  participantCode: string;
+  campus: string;
+  participantRole: string;
+  guideTitle: string;
+  guideGoal: string;
+  initialConsentGiven: boolean;
+  initialAudioRecorded: boolean;
+  initialStatus: "draft" | "complete";
+  initialSummary: string;
+  initialAnswers: SessionAnswerItem[];
+}
+
+type SaveState = "saved" | "dirty" | "saving" | "error";
+
+export function InterviewSessionClient({
+  interviewId,
+  participantCode,
+  campus,
+  participantRole,
+  guideTitle,
+  guideGoal,
+  initialConsentGiven,
+  initialAudioRecorded,
+  initialStatus,
+  initialSummary,
+  initialAnswers,
+}: InterviewSessionClientProps) {
+  const [consentGiven, setConsentGiven] = useState(initialConsentGiven);
+  const [audioRecorded, setAudioRecorded] = useState(initialAudioRecorded);
+  const [status, setStatus] = useState<"draft" | "complete">(initialStatus);
+  const [summary, setSummary] = useState(initialSummary);
+  const [answers, setAnswers] = useState<SessionAnswerItem[]>(initialAnswers);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestPayloadRef = useRef<SaveSessionInput>({
+    interviewId,
+    consentGiven: initialConsentGiven,
+    audioRecorded: initialAudioRecorded,
+    status: initialStatus,
+    summary: initialSummary,
+    answers: initialAnswers.map(({ id, questionText, notes, keyQuote }) => ({
+      id,
+      questionText,
+      notes,
+      keyQuote,
+    })),
+  });
+
+  useEffect(() => {
+    latestPayloadRef.current = {
+      interviewId,
+      consentGiven,
+      audioRecorded,
+      status,
+      summary,
+      answers: answers.map(({ id, questionText, notes, keyQuote }) => ({
+        id,
+        questionText,
+        notes,
+        keyQuote,
+      })),
+    };
+  }, [interviewId, consentGiven, audioRecorded, status, summary, answers]);
+
+  const flushSave = useCallback(async (override?: SaveSessionInput) => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const payloadToSave = override ?? latestPayloadRef.current;
+    setSaveState("saving");
+    setSaveError(null);
+    const result = await saveInterviewSessionAction(payloadToSave);
+    if (result.ok) {
+      setSaveState("saved");
+      if (result.savedAt) {
+        setLastSavedTime(new Date(result.savedAt).toLocaleTimeString());
+      }
+    } else {
+      setSaveState("error");
+      setSaveError(result.error ?? "Could not save changes.");
+    }
+  }, []);
+
+  const scheduleAutosave = useCallback(() => {
+    setSaveState("dirty");
+    setSaveError(null);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    timerRef.current = setTimeout(() => {
+      void flushSave();
+    }, 700);
+  }, [flushSave]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  function updateAnswer(
+    index: number,
+    field: "notes" | "keyQuote",
+    value: string,
+  ) {
+    if (!consentGiven) return;
+    setAnswers((prev) => {
+      const next = prev.map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item,
+      );
+      latestPayloadRef.current = {
+        ...latestPayloadRef.current,
+        answers: next.map(({ id, questionText, notes, keyQuote }) => ({
+          id,
+          questionText,
+          notes,
+          keyQuote,
+        })),
+      };
+      return next;
+    });
+    scheduleAutosave();
+  }
+
+  function handleConsentChange(checked: boolean) {
+    setConsentGiven(checked);
+    const nextPayload: SaveSessionInput = {
+      ...latestPayloadRef.current,
+      consentGiven: checked,
+    };
+    latestPayloadRef.current = nextPayload;
+    void flushSave(nextPayload);
+  }
+
+  function handleAudioChange(checked: boolean) {
+    setAudioRecorded(checked);
+    const nextPayload: SaveSessionInput = {
+      ...latestPayloadRef.current,
+      audioRecorded: checked,
+    };
+    latestPayloadRef.current = nextPayload;
+    void flushSave(nextPayload);
+  }
+
+  function handleStatusChange(nextStatus: "draft" | "complete") {
+    setStatus(nextStatus);
+    const nextPayload: SaveSessionInput = {
+      ...latestPayloadRef.current,
+      status: nextStatus,
+    };
+    latestPayloadRef.current = nextPayload;
+    void flushSave(nextPayload);
+  }
+
+  const currentQuestion = answers[currentIndex];
+  const totalQuestions = answers.length;
+  const answeredCount = answers.filter(
+    (a) => a.notes.trim().length > 0 || a.keyQuote.trim().length > 0,
+  ).length;
+  const progressPercent =
+    totalQuestions > 0
+      ? Math.round(((currentIndex + 1) / totalQuestions) * 100)
+      : 0;
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+      {/* Top header */}
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <Link
+            href="/interviews"
+            className="text-sm font-medium text-blue-700 hover:underline"
+          >
+            &larr; Back to interviews
+          </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h1 className="font-mono text-xl font-bold text-slate-900">
+              {participantCode}
+            </h1>
+            <span className="rounded-md bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-800">
+              {campus} · {participantRole}
+            </span>
+          </div>
+          <p className="mt-1 text-sm font-medium text-slate-700">{guideTitle}</p>
+          {guideGoal && (
+            <p className="mt-0.5 text-xs text-slate-600">Goal: {guideGoal}</p>
+          )}
+        </div>
+
+        <div className="flex flex-col items-end gap-2">
+          <div
+            role="status"
+            aria-live="polite"
+            className={
+              saveState === "saved"
+                ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800"
+                : saveState === "saving"
+                  ? "rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800"
+                  : saveState === "error"
+                    ? "rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800"
+                    : "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800"
+            }
+          >
+            {saveState === "saved" &&
+              (lastSavedTime ? `Saved (${lastSavedTime})` : "Saved")}
+            {saveState === "saving" && "Saving..."}
+            {saveState === "dirty" && "Unsaved changes..."}
+            {saveState === "error" && "Save failed"}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="session-status" className="sr-only">
+              Interview status
+            </label>
+            <select
+              id="session-status"
+              value={status}
+              onChange={(e) =>
+                handleStatusChange(
+                  e.target.value === "complete" ? "complete" : "draft",
+                )
+              }
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            >
+              <option value="draft">Draft</option>
+              <option value="complete">Complete</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => void flushSave()}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
+            >
+              Save now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {saveError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+        >
+          {saveError}
+        </div>
+      )}
+
+      {/* Consent Gate */}
+      <section
+        aria-label="Participant consent"
+        className={
+          consentGiven
+            ? "rounded-xl border border-emerald-200 bg-emerald-50/70 p-4"
+            : "rounded-xl border border-amber-300 bg-amber-50 p-4"
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              id="consent-given"
+              type="checkbox"
+              checked={consentGiven}
+              onChange={(e) => handleConsentChange(e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400"
+            />
+            <span className="text-sm font-medium text-slate-900">
+              Participant consent confirmed (voluntary participation, right to
+              skip/stop, and anonymous reporting explained).
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              id="audio-recorded"
+              type="checkbox"
+              checked={audioRecorded}
+              onChange={(e) => handleAudioChange(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-400"
+            />
+            <span className="text-xs text-slate-700">
+              Verbal permission given for local audio recording (do not upload
+              audio files to this app).
+            </span>
+          </label>
+
+          {!consentGiven && (
+            <p className="text-xs font-medium text-amber-900">
+              Tick the consent checkbox above before entering interview notes.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Progress indicator */}
+      <section aria-label="Progress" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+          <span>
+            Question {totalQuestions > 0 ? currentIndex + 1 : 0} of{" "}
+            {totalQuestions}
+          </span>
+          <span>
+            {answeredCount} of {totalQuestions} answered
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuenow={currentIndex + 1}
+          aria-valuemin={1}
+          aria-valuemax={Math.max(1, totalQuestions)}
+          className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+        >
+          <div
+            className="h-full bg-slate-900 transition-all"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {answers.map((ans, idx) => {
+            const hasContent =
+              ans.notes.trim().length > 0 || ans.keyQuote.trim().length > 0;
+            const isCurrent = idx === currentIndex;
+            return (
+              <button
+                key={ans.id || idx}
+                type="button"
+                onClick={() => setCurrentIndex(idx)}
+                aria-label={`Jump to question ${idx + 1}`}
+                aria-current={isCurrent ? "step" : undefined}
+                className={
+                  isCurrent
+                    ? "h-8 min-w-8 rounded-md bg-slate-900 px-2 text-xs font-bold text-white"
+                    : hasContent
+                      ? "h-8 min-w-8 rounded-md border border-emerald-300 bg-emerald-50 px-2 text-xs font-semibold text-emerald-900"
+                      : "h-8 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                }
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Single Question Card */}
+      {currentQuestion ? (
+        <section
+          aria-label={`Question ${currentIndex + 1}`}
+          className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Question {currentIndex + 1}
+            </p>
+            <h2 className="mt-1 text-lg font-semibold leading-snug text-slate-900">
+              {currentQuestion.questionText}
+            </h2>
+            {currentQuestion.probes && (
+              <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                Probes: {currentQuestion.probes}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="session-notes"
+              className="text-sm font-medium text-slate-800"
+            >
+              Notes
+            </label>
+            <textarea
+              id="session-notes"
+              rows={6}
+              disabled={!consentGiven}
+              value={currentQuestion.notes}
+              onChange={(e) =>
+                updateAnswer(currentIndex, "notes", e.target.value)
+              }
+              placeholder={
+                consentGiven
+                  ? "Type interview notes here (English, Tigrinya, or Amharic)..."
+                  : "Confirm participant consent above to unlock notes..."
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="session-key-quote"
+              className="text-sm font-medium text-slate-800"
+            >
+              Key quote (optional)
+            </label>
+            <textarea
+              id="session-key-quote"
+              rows={2}
+              disabled={!consentGiven}
+              value={currentQuestion.keyQuote}
+              onChange={(e) =>
+                updateAnswer(currentIndex, "keyQuote", e.target.value)
+              }
+              placeholder={
+                consentGiven
+                  ? "Verbatim quote worth citing in findings..."
+                  : "Confirm consent first..."
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              disabled={currentIndex === 0}
+              onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+            >
+              &larr; Previous
+            </button>
+
+            <button
+              type="button"
+              disabled={currentIndex >= totalQuestions - 1}
+              onClick={() =>
+                setCurrentIndex((i) => Math.min(totalQuestions - 1, i + 1))
+              }
+              className="min-h-11 rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+            >
+              Next &rarr;
+            </button>
+          </div>
+        </section>
+      ) : (
+        <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+          No questions found for this interview guide.
+        </p>
+      )}
+
+      {/* Session summary */}
+      <section className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-5">
+        <label
+          htmlFor="session-summary"
+          className="text-sm font-semibold text-slate-900"
+        >
+          Post-interview summary &amp; closing notes
+        </label>
+        <textarea
+          id="session-summary"
+          rows={3}
+          disabled={!consentGiven}
+          value={summary}
+          onChange={(e) => {
+            const val = e.target.value;
+            setSummary(val);
+            latestPayloadRef.current = {
+              ...latestPayloadRef.current,
+              summary: val,
+            };
+            scheduleAutosave();
+          }}
+          placeholder="Key takeaways, follow-up contacts suggested, or workflow surprises..."
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100"
+        />
+      </section>
+    </div>
+  );
+}
