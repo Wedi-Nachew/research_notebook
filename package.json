@@ -2,25 +2,49 @@
   "name": "research_notebook",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "payload": "payload",
+    "db:migrate": "payload migrate",
+    "db:migrate:create": "payload migrate:create",
+    "seed:admin": "tsx seed/seed-admin.ts",
+    "seed": "tsx seed/seed.ts"
   },
   "dependencies": {
+    "@neon/config": "1.14.18",
+    "@neon/env": "2.1.21",
+    "@payloadcms/db-postgres": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@vercel/functions": "3.12.2",
+    "graphql": "16.15.0",
     "next": "16.5.1",
+    "payload": "3.95.0",
+    "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "5.1.2"
   }
 }
