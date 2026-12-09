@@ -208,7 +208,7 @@ export default async function PublicQuestionnairePage({
                             <label
                               key={val}
                               htmlFor={optId}
-                              className="flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-2 py-2 text-sm font-medium text-slate-900 has-checked:border-slate-900 has-checked:bg-slate-900 has-checked:text-white"
+                              className="flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-2 py-2 text-sm font-medium text-slate-900 has-checked:border-slate-900 has-checked:bg-slate-900 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-700"
                             >
                               <input
                                 id={optId}
