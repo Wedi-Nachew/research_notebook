@@ -29,11 +29,34 @@ if (!payloadSecret) {
   );
 }
 
-const connectionString =
+// Neon hands out connection strings with `sslmode=require`. node-postgres
+// (pg-connection-string) treats that as an alias for `verify-full` today but
+// prints a red "SECURITY WARNING" to stderr on every new pool, which Vercel
+// surfaces as an error log entry. Pin the exact behavior so the warning goes
+// away without weakening TLS verification.
+function normalizeSslMode(rawUrl: string): string {
+  try {
+    const url = new URL(rawUrl);
+    const sslmode = url.searchParams.get("sslmode");
+    if (
+      sslmode === "require" ||
+      sslmode === "prefer" ||
+      sslmode === "verify-ca"
+    ) {
+      url.searchParams.set("sslmode", "verify-full");
+    }
+    return url.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
+const connectionString = normalizeSslMode(
   process.env.DATABASE_URL_UNPOOLED &&
-  process.argv.some((arg) => arg.includes("migrate"))
+    process.argv.some((arg) => arg.includes("migrate"))
     ? process.env.DATABASE_URL_UNPOOLED
-    : databaseUrl;
+    : databaseUrl,
+);
 
 export default buildConfig({
   admin: {
