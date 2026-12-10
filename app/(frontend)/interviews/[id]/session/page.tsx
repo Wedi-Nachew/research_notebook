@@ -83,7 +83,7 @@ export default async function InterviewSessionPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="interviews" />
       <InterviewSessionClient
         interviewId={interview.id}

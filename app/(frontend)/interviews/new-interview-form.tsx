@@ -43,7 +43,7 @@ export function NewInterviewForm({
       <div className="flex flex-col gap-1">
         <label
           htmlFor="participantCode"
-          className="text-sm font-medium text-slate-800"
+          className="text-sm font-medium text-[var(--text)]"
         >
           Participant code
         </label>
@@ -53,15 +53,15 @@ export function NewInterviewForm({
           type="text"
           required
           placeholder="P-A-01"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--ring)]"
         />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--muted)]">
           Format: P-[Group]-[Number], never a real name.
         </span>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="guideId" className="text-sm font-medium text-slate-800">
+        <label htmlFor="guideId" className="text-sm font-medium text-[var(--text)]">
           Interview guide
         </label>
         <select
@@ -69,7 +69,7 @@ export function NewInterviewForm({
           name="guideId"
           required
           defaultValue={guides[0]?.id ?? ""}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
         >
           {guides.map((g) => (
             <option key={g.id} value={g.id}>
@@ -80,7 +80,7 @@ export function NewInterviewForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="campus" className="text-sm font-medium text-slate-800">
+        <label htmlFor="campus" className="text-sm font-medium text-[var(--text)]">
           Campus
         </label>
         <input
@@ -89,14 +89,14 @@ export function NewInterviewForm({
           type="text"
           required
           placeholder="Endayesus / Adi Haki / Ayder / Kalamino"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--ring)]"
         />
       </div>
 
       <div className="flex flex-col gap-1">
         <label
           htmlFor="participantRole"
-          className="text-sm font-medium text-slate-800"
+          className="text-sm font-medium text-[var(--text)]"
         >
           Participant role
         </label>
@@ -106,12 +106,12 @@ export function NewInterviewForm({
           type="text"
           required
           placeholder="e.g. Dormitory Proctor"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--ring)]"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="date" className="text-sm font-medium text-slate-800">
+        <label htmlFor="date" className="text-sm font-medium text-[var(--text)]">
           Date
         </label>
         <input
@@ -120,14 +120,14 @@ export function NewInterviewForm({
           type="date"
           required
           defaultValue={defaultDate}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
         />
       </div>
 
       <div className="flex flex-col gap-1">
         <label
           htmlFor="interviewers"
-          className="text-sm font-medium text-slate-800"
+          className="text-sm font-medium text-[var(--text)]"
         >
           Interviewers
         </label>
@@ -138,45 +138,45 @@ export function NewInterviewForm({
           required
           defaultValue={defaultInterviewers}
           placeholder="e.g. Team Member A, B"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--ring)]"
         />
       </div>
 
       <fieldset className="flex flex-col gap-2 sm:col-span-2">
-        <legend className="text-sm font-medium text-slate-800">
+        <legend className="text-sm font-medium text-[var(--text)]">
           Collection mode
         </legend>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-[var(--muted)]">
           Choose how answers are collected. For interviews that are hard to
           reach in person, create a shared link and let the interviewee answer
           the questions remotely.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 has-checked:border-slate-900 has-checked:bg-slate-50">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text)] has-checked:border-[var(--accent)] has-checked:bg-[var(--surface-2)]">
             <input
               type="radio"
               name="collectionMode"
               value="in-person"
               defaultChecked
-              className="mt-0.5 h-4 w-4 shrink-0 border-slate-400"
+              className="mt-0.5 h-4 w-4 shrink-0 border-[var(--border)]"
             />
             <span>
               <span className="block font-medium">In person</span>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-[var(--muted)]">
                 Interviewer records notes in the session screen.
               </span>
             </span>
           </label>
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 has-checked:border-slate-900 has-checked:bg-slate-50">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text)] has-checked:border-[var(--accent)] has-checked:bg-[var(--surface-2)]">
             <input
               type="radio"
               name="collectionMode"
               value="shared"
-              className="mt-0.5 h-4 w-4 shrink-0 border-slate-400"
+              className="mt-0.5 h-4 w-4 shrink-0 border-[var(--border)]"
             />
             <span>
               <span className="block font-medium">Shared link</span>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-[var(--muted)]">
                 Interviewee opens a public link, picks a language, and answers
                 the questions themselves.
               </span>
@@ -198,7 +198,7 @@ export function NewInterviewForm({
         <button
           type="submit"
           disabled={isPending || guides.length === 0}
-          className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] disabled:opacity-50"
         >
           {isPending ? "Creating..." : "Create & open session"}
         </button>

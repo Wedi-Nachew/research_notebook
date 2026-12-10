@@ -42,7 +42,7 @@ export function RequirementForm({
     >
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="flex flex-col gap-1">
-          <label htmlFor="req-code" className="text-sm font-medium text-slate-800">
+          <label htmlFor="req-code" className="text-sm font-medium text-[var(--text)]">
             Code
           </label>
           <input
@@ -52,19 +52,19 @@ export function RequirementForm({
             required
             defaultValue={initialValues?.code ?? ""}
             placeholder="FR-01"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-mono text-sm text-[var(--text)] focus:border-[var(--ring)]"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="req-type" className="text-sm font-medium text-slate-800">
+          <label htmlFor="req-type" className="text-sm font-medium text-[var(--text)]">
             Type
           </label>
           <select
             id="req-type"
             name="type"
             defaultValue={initialValues?.type ?? "functional"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
           >
             <option value="functional">Functional</option>
             <option value="non-functional">Non-Functional</option>
@@ -72,14 +72,14 @@ export function RequirementForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="req-priority" className="text-sm font-medium text-slate-800">
+          <label htmlFor="req-priority" className="text-sm font-medium text-[var(--text)]">
             Priority (MoSCoW)
           </label>
           <select
             id="req-priority"
             name="priority"
             defaultValue={initialValues?.priority ?? "must"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
           >
             <option value="must">Must have</option>
             <option value="should">Should have</option>
@@ -89,14 +89,14 @@ export function RequirementForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="req-status" className="text-sm font-medium text-slate-800">
+          <label htmlFor="req-status" className="text-sm font-medium text-[var(--text)]">
             Status
           </label>
           <select
             id="req-status"
             name="status"
             defaultValue={initialValues?.status ?? "draft"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
           >
             <option value="draft">Draft</option>
             <option value="proposed">Proposed</option>
@@ -107,7 +107,7 @@ export function RequirementForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="req-statement" className="text-sm font-medium text-slate-800">
+        <label htmlFor="req-statement" className="text-sm font-medium text-[var(--text)]">
           Requirement statement
         </label>
         <textarea
@@ -117,20 +117,20 @@ export function RequirementForm({
           required
           defaultValue={initialValues?.statement ?? ""}
           placeholder="e.g. Open faults must remain visible to any coordinator and incoming shift proctor."
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
         />
       </div>
 
       {findings.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-slate-800">
+          <legend className="text-sm font-medium text-[var(--text)]">
             Linked findings
           </legend>
           <div className="flex flex-wrap gap-2">
             {findings.map((f) => (
               <label
                 key={f.id}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
               >
                 <input
                   type="checkbox"
@@ -159,7 +159,7 @@ export function RequirementForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] disabled:opacity-50"
         >
           {isPending ? "Saving..." : submitLabel}
         </button>

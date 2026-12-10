@@ -41,7 +41,7 @@ export function FindingForm({
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor="finding-code" className="text-sm font-medium text-slate-800">
+          <label htmlFor="finding-code" className="text-sm font-medium text-[var(--text)]">
             Code
           </label>
           <input
@@ -51,12 +51,12 @@ export function FindingForm({
             required
             defaultValue={initialValues?.code ?? ""}
             placeholder="F-01"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 font-mono text-sm text-[var(--text)] focus:border-[var(--ring)]"
           />
         </div>
 
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <label htmlFor="finding-title" className="text-sm font-medium text-slate-800">
+          <label htmlFor="finding-title" className="text-sm font-medium text-[var(--text)]">
             Title
           </label>
           <input
@@ -66,13 +66,13 @@ export function FindingForm({
             required
             defaultValue={initialValues?.title ?? ""}
             placeholder="e.g. Proctors lose faults at shift handover"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="finding-description" className="text-sm font-medium text-slate-800">
+        <label htmlFor="finding-description" className="text-sm font-medium text-[var(--text)]">
           Description
         </label>
         <textarea
@@ -82,12 +82,12 @@ export function FindingForm({
           required
           defaultValue={initialValues?.description ?? ""}
           placeholder="Evidence and summary of what interviews/observations showed..."
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="finding-notes" className="text-sm font-medium text-slate-800">
+        <label htmlFor="finding-notes" className="text-sm font-medium text-[var(--text)]">
           Notes (optional)
         </label>
         <textarea
@@ -95,20 +95,20 @@ export function FindingForm({
           name="notes"
           rows={2}
           defaultValue={initialValues?.notes ?? ""}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--ring)]"
         />
       </div>
 
       {interviews.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-slate-800">
+          <legend className="text-sm font-medium text-[var(--text)]">
             Supporting interviews
           </legend>
           <div className="flex flex-wrap gap-2">
             {interviews.map((iv) => (
               <label
                 key={iv.id}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
               >
                 <input
                   type="checkbox"
@@ -117,7 +117,7 @@ export function FindingForm({
                   defaultChecked={selectedSet.has(iv.id)}
                 />
                 <span className="font-mono">{iv.participantCode}</span>
-                <span className="text-slate-500">({iv.campus})</span>
+                <span className="text-[var(--muted)]">({iv.campus})</span>
               </label>
             ))}
           </div>
@@ -137,7 +137,7 @@ export function FindingForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] disabled:opacity-50"
         >
           {isPending ? "Saving..." : submitLabel}
         </button>

@@ -50,17 +50,17 @@ export default async function EditRequirementPage({
   const boundUpdateAction = updateRequirementAction.bind(null, reqDoc.id);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="requirements" />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div>
           <Link
             href="/requirements"
-            className="text-sm font-medium text-blue-700 hover:underline"
+            className="text-sm font-medium text-[var(--accent)] hover:underline"
           >
             &larr; Back to requirements
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
             Edit Requirement {reqDoc.code}
           </h1>
         </div>

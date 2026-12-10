@@ -69,21 +69,21 @@ export default async function QuestionnaireResultsPage({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="questionnaires" />
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
-          <div>
+        <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <Link
               href="/questionnaires"
-              className="text-sm font-medium text-blue-700 hover:underline"
+              className="text-sm font-medium text-[var(--accent)] hover:underline"
             >
               &larr; All questionnaires
             </Link>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900">
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
               {questionnaire.title} — Results
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Total responses: <strong>{results.totalResponses}</strong>
               {results.activeCampusFilter && (
                 <>
@@ -101,12 +101,12 @@ export default async function QuestionnaireResultsPage({
             {user.role === "admin" ? (
               <a
                 href={`/api/questionnaires/${questionnaire.id}/export`}
-                className="rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong)]"
               >
                 Export CSV (Admin)
               </a>
             ) : (
-              <span className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500">
+              <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--muted)]">
                 CSV export is admin-only
               </span>
             )}
@@ -117,12 +117,12 @@ export default async function QuestionnaireResultsPage({
         {results.campusQuestion && (
           <form
             method="GET"
-            className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+            className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)] sm:flex-row sm:items-end"
           >
-            <div className="flex min-w-56 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label
                 htmlFor="campus-filter"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-600"
+                className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]"
               >
                 Filter by: {results.campusQuestion.text}
               </label>
@@ -130,7 +130,7 @@ export default async function QuestionnaireResultsPage({
                 id="campus-filter"
                 name="campus"
                 defaultValue={results.activeCampusFilter ?? "__all__"}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               >
                 <option value="__all__">All responses ({results.totalResponses})</option>
                 {results.campusQuestion.options.map((opt) => (
@@ -140,29 +140,31 @@ export default async function QuestionnaireResultsPage({
                 ))}
               </select>
             </div>
-            <button
-              type="submit"
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Filter
-            </button>
-            {results.activeCampusFilter && (
-              <Link
-                href={`/questionnaires/${questionnaire.id}/results`}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                className="flex-1 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong)] sm:flex-none"
               >
-                Reset
-              </Link>
-            )}
+                Filter
+              </button>
+              {results.activeCampusFilter && (
+                <Link
+                  href={`/questionnaires/${questionnaire.id}/results`}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
+                >
+                  Reset
+                </Link>
+              )}
+            </div>
           </form>
         )}
 
         {results.sections.map((section) => (
           <section
             key={section.id}
-            className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]"
           >
-            <h2 className="border-b border-slate-100 pb-2 text-lg font-bold text-slate-900">
+            <h2 className="border-b border-[var(--border)] pb-2 text-lg font-bold text-[var(--text)]">
               {section.title}
             </h2>
 

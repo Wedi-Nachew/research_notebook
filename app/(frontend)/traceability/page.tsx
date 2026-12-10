@@ -89,25 +89,25 @@ export default async function TraceabilityPage({
     <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="traceability" />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
               Traceability Matrix
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Maps research findings to requirements and highlights coverage gaps.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/findings"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
             >
               Manage Findings
             </Link>
             <Link
               href="/requirements"
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+              className="rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong)]"
             >
               Manage Requirements
             </Link>
@@ -116,9 +116,9 @@ export default async function TraceabilityPage({
 
         {/* Summary KPIs */}
         <section aria-label="Coverage summary" className="grid gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Total Findings</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-xs font-medium text-[var(--muted)]">Total Findings</p>
+            <p className="mt-1 text-2xl font-bold text-[var(--text)]">
               {matrix.summary.totalFindings}
             </p>
           </div>
@@ -136,11 +136,11 @@ export default async function TraceabilityPage({
               {matrix.summary.findingsWithoutRequirement}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="text-xs font-medium text-[var(--muted)]">
               Total Requirements
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-bold text-[var(--text)]">
               {matrix.summary.totalRequirements}
             </p>
           </div>
@@ -163,12 +163,12 @@ export default async function TraceabilityPage({
         {/* Findings -> Requirements Matrix */}
         <section
           aria-labelledby="matrix-table-heading"
-          className="rounded-xl border border-slate-200 bg-white shadow-xs"
+          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]"
         >
-          <div className="border-b border-slate-200 px-5 py-4">
+          <div className="border-b border-[var(--border)] px-5 py-4">
             <h2
               id="matrix-table-heading"
-              className="text-base font-semibold text-slate-900"
+              className="text-base font-semibold text-[var(--text)]"
             >
               Findings &rarr; Requirements
             </h2>
@@ -258,11 +258,11 @@ export default async function TraceabilityPage({
         {/* Orphan Requirements (no finding linked) */}
         <section
           aria-labelledby="orphan-reqs-heading"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]"
         >
           <h2
             id="orphan-reqs-heading"
-            className="text-base font-semibold text-slate-900"
+            className="text-base font-semibold text-[var(--text)]"
           >
             Requirements with no finding ({matrix.orphanRequirements.length})
           </h2>

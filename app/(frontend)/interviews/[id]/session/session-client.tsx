@@ -287,37 +287,37 @@ export function InterviewSessionClient({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
       {/* Top header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
+      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <Link
             href="/interviews"
-            className="text-sm font-medium text-blue-700 hover:underline"
+            className="text-sm font-medium text-[var(--accent)] hover:underline"
           >
             &larr; Back to interviews
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <h1 className="font-mono text-xl font-bold text-slate-900">
+            <h1 className="font-mono text-xl font-bold text-[var(--text)]">
               {participantCode}
             </h1>
-            <span className="rounded-md bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-800">
+            <span className="rounded-md bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]">
               {campus} · {participantRole}
             </span>
           </div>
-          <p className="mt-1 text-sm font-medium text-slate-700">
+          <p className="mt-1 text-sm font-medium text-[var(--text)]">
             {displayedTitle}
           </p>
           {displayedGoal && (
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               Goal: {displayedGoal}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap items-center gap-2">
             <label
               htmlFor="question-language"
-              className="text-xs font-medium text-slate-600"
+              className="text-xs font-medium text-[var(--muted)]"
             >
               Questions
             </label>
@@ -329,7 +329,7 @@ export function InterviewSessionClient({
                   e.target.value === "am" ? "am" : "en",
                 )
               }
-              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
             >
               <option value="en">English</option>
               <option value="am">አማርኛ</option>
@@ -356,7 +356,7 @@ export function InterviewSessionClient({
             {saveState === "error" && "Save failed"}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="session-status" className="sr-only">
               Interview status
             </label>
@@ -368,7 +368,7 @@ export function InterviewSessionClient({
                   e.target.value === "complete" ? "complete" : "draft",
                 )
               }
-              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
             >
               <option value="draft">Draft</option>
               <option value="complete">Complete</option>
@@ -376,7 +376,7 @@ export function InterviewSessionClient({
             <button
               type="button"
               onClick={() => void flushSave()}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
+              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
             >
               Save now
             </button>
@@ -400,7 +400,7 @@ export function InterviewSessionClient({
           className="rounded-xl border border-blue-200 bg-blue-50/70 p-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <h2 className="text-sm font-semibold text-slate-900">
                 Remote interview — shared link
               </h2>
@@ -436,13 +436,13 @@ export function InterviewSessionClient({
           </div>
 
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <code className="flex-1 truncate rounded-md border border-blue-200 bg-white px-3 py-2 text-xs text-slate-700">
+            <code className="min-w-0 flex-1 truncate rounded-md border border-blue-200 bg-white px-3 py-2 text-xs text-slate-700">
               {shareUrl}
             </code>
             <button
               type="button"
               onClick={() => void copyShareLink()}
-              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
             >
               {copyState === "copied" ? "Copied!" : "Copy link"}
             </button>
@@ -505,7 +505,7 @@ export function InterviewSessionClient({
 
       {/* Progress indicator */}
       <section aria-label="Progress" className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+        <div className="flex items-center justify-between text-xs font-medium text-[var(--text)]">
           <span>
             Question {totalQuestions > 0 ? currentIndex + 1 : 0} of{" "}
             {totalQuestions}
@@ -519,10 +519,10 @@ export function InterviewSessionClient({
           aria-valuenow={currentIndex + 1}
           aria-valuemin={1}
           aria-valuemax={Math.max(1, totalQuestions)}
-          className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+          className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
         >
           <div
-            className="h-full bg-slate-900 transition-all"
+            className="h-full bg-[var(--accent)] transition-all"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -541,10 +541,10 @@ export function InterviewSessionClient({
                 aria-current={isCurrent ? "step" : undefined}
                 className={
                   isCurrent
-                    ? "h-8 min-w-8 rounded-md bg-slate-900 px-2 text-xs font-bold text-white"
+                    ? "h-9 min-w-9 rounded-md bg-[var(--accent)] px-2 text-xs font-bold text-white"
                     : hasContent
-                      ? "h-8 min-w-8 rounded-md border border-emerald-300 bg-emerald-50 px-2 text-xs font-semibold text-emerald-900"
-                      : "h-8 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      ? "h-9 min-w-9 rounded-md border border-emerald-300 bg-emerald-50 px-2 text-xs font-semibold text-emerald-900"
+                      : "h-9 min-w-9 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
                 }
               >
                 {idx + 1}
@@ -558,17 +558,17 @@ export function InterviewSessionClient({
       {currentQuestion ? (
         <section
           aria-label={`Question ${currentIndex + 1}`}
-          className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+          className="flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)] sm:p-6"
         >
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Question {currentIndex + 1}
             </p>
-            <h2 className="mt-1 text-lg font-semibold leading-snug text-slate-900">
+            <h2 className="mt-1 text-lg font-semibold leading-snug text-[var(--text)]">
               {displayedQuestionText}
             </h2>
             {currentQuestion.probes && (
-              <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              <p className="mt-2 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)]">
                 Probes: {currentQuestion.probes}
               </p>
             )}
@@ -577,7 +577,7 @@ export function InterviewSessionClient({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="session-notes"
-              className="text-sm font-medium text-slate-800"
+              className="text-sm font-medium text-[var(--text)]"
             >
               Notes
             </label>
@@ -594,14 +594,14 @@ export function InterviewSessionClient({
                   ? "Type interview notes here (English, Tigrinya, or Amharic)..."
                   : "Confirm participant consent above to unlock notes..."
               }
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--muted)]/60 disabled:cursor-not-allowed disabled:bg-[var(--surface-2)] disabled:text-[var(--muted)]"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="session-key-quote"
-              className="text-sm font-medium text-slate-800"
+              className="text-sm font-medium text-[var(--text)]"
             >
               Key quote (optional)
             </label>
@@ -618,16 +618,16 @@ export function InterviewSessionClient({
                   ? "Verbatim quote worth citing in findings..."
                   : "Confirm consent first..."
               }
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 disabled:cursor-not-allowed disabled:bg-[var(--surface-2)] disabled:text-[var(--muted)]"
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="grid grid-cols-2 items-center gap-3 pt-2">
             <button
               type="button"
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+              className="min-h-11 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-40"
             >
               &larr; Previous
             </button>
@@ -638,23 +638,23 @@ export function InterviewSessionClient({
               onClick={() =>
                 setCurrentIndex((i) => Math.min(totalQuestions - 1, i + 1))
               }
-              className="min-h-11 rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+              className="min-h-11 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] disabled:opacity-40"
             >
               Next &rarr;
             </button>
           </div>
         </section>
       ) : (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+        <p className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]">
           No questions found for this interview guide.
         </p>
       )}
 
       {/* Session summary */}
-      <section className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-5">
+      <section className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <label
           htmlFor="session-summary"
-          className="text-sm font-semibold text-slate-900"
+          className="text-sm font-semibold text-[var(--text)]"
         >
           Post-interview summary &amp; closing notes
         </label>
@@ -673,7 +673,7 @@ export function InterviewSessionClient({
             scheduleAutosave();
           }}
           placeholder="Key takeaways, follow-up contacts suggested, or workflow surprises..."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 disabled:cursor-not-allowed disabled:bg-[var(--surface-2)]"
         />
       </section>
     </div>
