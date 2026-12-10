@@ -1,4 +1,8 @@
 import type { CollectionConfig } from "payload";
+import {
+  validateQuestionnaireOptions,
+  validateQuestionnaireSlug,
+} from "../lib/questionnaire-schema";
 import { isAdmin, isLoggedIn } from "./access";
 
 export const Questionnaires: CollectionConfig = {
@@ -24,6 +28,7 @@ export const Questionnaires: CollectionConfig = {
       type: "text",
       required: true,
       unique: true,
+      validate: (value: unknown) => validateQuestionnaireSlug(value),
       admin: {
         description: "URL path segment, e.g. student-survey (served at /q/student-survey).",
       },
@@ -91,6 +96,11 @@ export const Questionnaires: CollectionConfig = {
             {
               name: "options",
               type: "array",
+              validate: (value, { siblingData }) =>
+                validateQuestionnaireOptions(
+                  value,
+                  (siblingData as { type?: string } | undefined)?.type,
+                ),
               fields: [
                 {
                   name: "label",

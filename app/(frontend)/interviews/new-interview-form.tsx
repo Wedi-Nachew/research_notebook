@@ -28,13 +28,13 @@ export function NewInterviewForm({
   return (
     <form
       action={formAction}
-      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-2"
+      className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)] sm:grid-cols-2"
     >
       <div className="sm:col-span-2">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-[var(--text)]">
           Start a new interview session
         </h2>
-        <p className="mt-0.5 text-xs text-slate-600">
+        <p className="mt-0.5 text-xs text-[var(--muted)]">
           Use an anonymized participant code (e.g. P-A-01). Never enter real
           names.
         </p>

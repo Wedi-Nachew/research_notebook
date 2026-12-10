@@ -38,7 +38,7 @@ export function RequirementForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]"
     >
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="flex flex-col gap-1">

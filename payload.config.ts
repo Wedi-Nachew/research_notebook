@@ -14,11 +14,26 @@ import { Users } from "./collections/Users";
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
+const databaseUrl = process.env.DATABASE_URL;
+const payloadSecret = process.env.PAYLOAD_SECRET;
+
+if (!databaseUrl) {
+  throw new Error(
+    "DATABASE_URL is required. Copy .env.example to .env.local and set the Neon pooled connection string.",
+  );
+}
+
+if (!payloadSecret) {
+  throw new Error(
+    "PAYLOAD_SECRET is required. Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+  );
+}
+
 const connectionString =
   process.env.DATABASE_URL_UNPOOLED &&
   process.argv.some((arg) => arg.includes("migrate"))
     ? process.env.DATABASE_URL_UNPOOLED
-    : process.env.DATABASE_URL || "";
+    : databaseUrl;
 
 export default buildConfig({
   admin: {
@@ -37,7 +52,7 @@ export default buildConfig({
     Responses,
   ],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || "",
+  secret: payloadSecret,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },

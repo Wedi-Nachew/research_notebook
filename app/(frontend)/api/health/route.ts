@@ -10,8 +10,11 @@ export async function GET() {
       branch: process.env.NEON_BRANCH ?? null,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Database health check failed";
-    return Response.json({ ok: false, error: message }, { status: 500 });
+    // Log details server-side; do not expose connection strings / SQL errors.
+    console.error("Health check failed:", error);
+    return Response.json(
+      { ok: false, error: "Database health check failed" },
+      { status: 500 },
+    );
   }
 }

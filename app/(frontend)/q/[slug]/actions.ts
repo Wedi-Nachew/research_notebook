@@ -66,24 +66,52 @@ export async function submitQuestionnaireAction(
     secret,
   });
 
-  if (!validation.ok || !validation.answers) {
+  if (!validation.ok || !validation.answers || !validation.submissionNonce) {
     return {
       formError: validation.formError ?? "Please check your answers.",
       fieldErrors: validation.fieldErrors ?? {},
     };
   }
 
-  // Explicitly store ONLY questionnaire relation, timestamp, and answers JSON.
-  // Never store IP address, user agent, or any personal identifier.
-  await payload.create({
-    collection: "responses",
-    data: {
-      questionnaire: questionnaire.id,
-      submittedAt: new Date().toISOString(),
-      answers: validation.answers,
-    },
-    overrideAccess: true,
-  });
+  // Explicitly store ONLY the questionnaire relation, timestamp, answers JSON,
+  // and the one-time nonce. Never store IP address, user agent, or any personal
+  // identifier. The unique nonce makes a replayed form token fail at the
+  // database boundary, even if two requests arrive at the same time.
+  try {
+    await payload.create({
+      collection: "responses",
+      data: {
+        questionnaire: questionnaire.id,
+        submittedAt: new Date().toISOString(),
+        answers: validation.answers,
+        submissionNonce: validation.submissionNonce,
+      },
+      overrideAccess: true,
+    });
+  } catch (error) {
+    console.error("Failed to store questionnaire response:", error);
+
+    let alreadySubmitted = false;
+    try {
+      const existing = await payload.find({
+        collection: "responses",
+        where: { submissionNonce: { equals: validation.submissionNonce } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      });
+      alreadySubmitted = existing.docs.length > 0;
+    } catch (lookupError) {
+      console.error("Failed to check submission nonce:", lookupError);
+    }
+
+    return {
+      formError: alreadySubmitted
+        ? "This response was already submitted. Reload the page to start a new response."
+        : "We could not save your response. Please check your connection and submit again.",
+      fieldErrors: {},
+    };
+  }
 
   redirect(`/q/${encodeURIComponent(slug)}/thanks`);
 }

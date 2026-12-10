@@ -1,37 +1,55 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/app/(frontend)/components/app-nav";
+import { Pagination } from "@/app/(frontend)/components/pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
+import { collectAllPages } from "@/lib/payload-pagination";
 import { buildTraceabilityMatrix } from "@/lib/traceability";
 
 export const dynamic = "force-dynamic";
 
-export default async function TraceabilityPage() {
+const MATRIX_PAGE_SIZE = 50;
+
+export default async function TraceabilityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
+  const { page: rawPage } = await searchParams;
+  const requestedPage = parsePageParam(rawPage);
+
   const payload = await getPayloadClient();
-  const [findingsRes, requirementsRes] = await Promise.all([
-    payload.find({
-      collection: "findings",
-      sort: "code",
-      depth: 1,
-      limit: 500,
-      overrideAccess: true,
-    }),
-    payload.find({
-      collection: "requirements",
-      sort: "code",
-      depth: 0,
-      limit: 500,
-      overrideAccess: true,
-    }),
+  const [findingDocs, requirementDocs] = await Promise.all([
+    collectAllPages((page) =>
+      payload.find({
+        collection: "findings",
+        sort: "code",
+        depth: 1,
+        limit: 200,
+        page,
+        overrideAccess: true,
+      }),
+    ),
+    collectAllPages((page) =>
+      payload.find({
+        collection: "requirements",
+        sort: "code",
+        depth: 0,
+        limit: 200,
+        page,
+        overrideAccess: true,
+      }),
+    ),
   ]);
 
   const matrix = buildTraceabilityMatrix(
-    findingsRes.docs.map((f) => ({
+    findingDocs.map((f) => ({
       id: f.id,
       code: f.code,
       title: f.title,
@@ -44,7 +62,7 @@ export default async function TraceabilityPage() {
         )
         .filter(Boolean),
     })),
-    requirementsRes.docs.map((r) => ({
+    requirementDocs.map((r) => ({
       id: r.id,
       code: r.code,
       statement: r.statement,
@@ -57,10 +75,20 @@ export default async function TraceabilityPage() {
     })),
   );
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(matrix.rows.length / MATRIX_PAGE_SIZE),
+  );
+  const page = Math.min(requestedPage, totalPages);
+  const visibleRows = matrix.rows.slice(
+    (page - 1) * MATRIX_PAGE_SIZE,
+    page * MATRIX_PAGE_SIZE,
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="traceability" />
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
@@ -163,7 +191,7 @@ export default async function TraceabilityPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {matrix.rows.map((row) => (
+                  {visibleRows.map((row) => (
                     <tr key={row.finding.id} className="align-top">
                       <td className="px-4 py-3">
                         <Link
@@ -216,6 +244,15 @@ export default async function TraceabilityPage() {
               </table>
             </div>
           )}
+
+          <div className="px-4 py-4">
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              basePath="/traceability"
+              label="Traceability matrix pagination"
+            />
+          </div>
         </section>
 
         {/* Orphan Requirements (no finding linked) */}

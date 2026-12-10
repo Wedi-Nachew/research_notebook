@@ -12,87 +12,100 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="home" />
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-6 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.35)] sm:px-8 sm:py-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
             MU FacilityCare · Phase I
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Requirements Gathering Workspace
+          <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+            Research workspace for practical facility insights.
           </h1>
-        </div>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)] sm:text-base">
+            Collect interviews, run surveys, synthesize findings, and trace
+            requirements in one consistent workflow.
+          </p>
+        </section>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-semibold text-slate-900">
-              1. Interviews &amp; Guides
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Run structured interviews against Guides A–E with consent gating
-              and debounced autosave.
+        <div className="grid gap-5 sm:grid-cols-2">
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              Step 1
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <h2 className="mt-2 text-lg font-semibold text-[var(--text)]">
+              Interviews and guides
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Run guided interviews with consent checkpoints and autosave so
+              field notes stay organized.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/interviews"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+                className="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--accent-strong)]"
               >
-                Open Interviews
+                Open interviews
               </Link>
               <Link
                 href="/admin/collections/interview-guides"
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
               >
-                Edit Guides
+                Edit guides
               </Link>
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="text-base font-semibold text-slate-900">
-              2. Student Questionnaire
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Publish anonymous surveys at /q/[slug], view campus-filtered
-              results, and export CSV (admin).
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              Step 2
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <h2 className="mt-2 text-lg font-semibold text-[var(--text)]">
+              Student questionnaires
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Publish anonymous surveys, review responses by campus, and export
+              data when needed.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/questionnaires"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+                className="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--accent-strong)]"
               >
-                Questionnaires &amp; Results
+                Questionnaires and results
               </Link>
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:col-span-2">
-            <h2 className="text-base font-semibold text-slate-900">
-              3. Findings &amp; Requirements Traceability
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Record findings (F-01…), link them to requirements (FR-01 /
-              NFR-01…), and audit coverage gaps in the traceability matrix.
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_-24px_rgba(0,0,0,0.35)] sm:col-span-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              Step 3
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <h2 className="mt-2 text-lg font-semibold text-[var(--text)]">
+              Findings and traceability
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Turn evidence into findings, connect requirements, and monitor
+              coverage gaps before prioritization.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/findings"
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
               >
                 Findings
               </Link>
               <Link
                 href="/requirements"
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
               >
                 Requirements
               </Link>
               <Link
                 href="/traceability"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+                className="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--accent-strong)]"
               >
-                Traceability Matrix
+                Traceability matrix
               </Link>
             </div>
           </section>

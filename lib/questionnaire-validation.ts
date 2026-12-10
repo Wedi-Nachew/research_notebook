@@ -2,8 +2,11 @@ import crypto from "node:crypto";
 import { z } from "zod";
 
 export const MIN_FILL_TIME_MS = 2000;
+export const FORM_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const MAX_ANSWERS_BYTES = 32 * 1024;
 export const MAX_TEXT_ANSWER_LENGTH = 4000;
+
+const FORM_NONCE_PATTERN = /^[a-f0-9]{32}$/;
 
 export type SurveyQuestionType = "single" | "multi" | "scale" | "text";
 
@@ -42,12 +45,24 @@ const publicSubmissionEnvelopeSchema = z.object({
   formToken: z.string().trim().min(1).max(200),
 });
 
-export function signFormTimestamp(timestampMs: number, secret: string): string {
-  const payload = String(timestampMs);
-  const sig = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("hex");
+export function createFormNonce(): string {
+  return crypto.randomBytes(16).toString("hex");
+}
+
+/**
+ * Signs a timestamp plus a random one-time nonce.
+ *
+ * The timestamp still enforces minimum fill time and expiry. The nonce makes
+ * the token single-use: submissions persist it and a replay with the same
+ * token is rejected, even within the 24-hour validity window.
+ */
+export function signFormTimestamp(
+  timestampMs: number,
+  secret: string,
+  nonce = createFormNonce(),
+): string {
+  const payload = `${timestampMs}.${nonce}`;
+  const sig = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${payload}.${sig}`;
 }
 
@@ -56,20 +71,28 @@ export function verifyFormTimestamp(
   secret: string,
   nowMs = Date.now(),
   minFillTimeMs = MIN_FILL_TIME_MS,
-): { ok: true } | { ok: false; reason: string } {
+): { ok: true; issuedAt: number; nonce: string } | { ok: false; reason: string } {
   const parts = token.split(".");
-  if (parts.length !== 2) {
-    return { ok: false, reason: "Invalid form session token." };
+  if (parts.length !== 3) {
+    return {
+      ok: false,
+      reason: "This form session is no longer valid. Please reload and submit again.",
+    };
   }
-  const [rawTs, providedSig] = parts;
+
+  const [rawTs, nonce, providedSig] = parts;
   const issuedAt = Number(rawTs);
   if (!Number.isFinite(issuedAt) || issuedAt <= 0) {
     return { ok: false, reason: "Invalid form timestamp." };
   }
 
+  if (!FORM_NONCE_PATTERN.test(nonce)) {
+    return { ok: false, reason: "Invalid form session token." };
+  }
+
   const expectedSig = crypto
     .createHmac("sha256", secret)
-    .update(rawTs)
+    .update(`${rawTs}.${nonce}`)
     .digest("hex");
 
   const providedBuf = Buffer.from(providedSig, "utf8");
@@ -91,14 +114,14 @@ export function verifyFormTimestamp(
   }
 
   // Reject stale tokens older than 24 hours
-  if (elapsed > 24 * 60 * 60 * 1000) {
+  if (elapsed > FORM_TOKEN_MAX_AGE_MS) {
     return {
       ok: false,
       reason: "This form session has expired. Please reload and submit again.",
     };
   }
 
-  return { ok: true };
+  return { ok: true, issuedAt, nonce };
 }
 
 export interface ValidatePublicSubmissionResult {
@@ -106,6 +129,8 @@ export interface ValidatePublicSubmissionResult {
   answers?: SurveyAnswersMap;
   fieldErrors?: Record<string, string>;
   formError?: string;
+  /** One-time token identifier persisted with the response to block replays. */
+  submissionNonce?: string;
 }
 
 export function validatePublicSubmission(args: {
@@ -245,5 +270,9 @@ export function validatePublicSubmission(args: {
     };
   }
 
-  return { ok: true, answers: recordCheck.data };
+  return {
+    ok: true,
+    answers: recordCheck.data,
+    submissionNonce: tsCheck.nonce,
+  };
 }

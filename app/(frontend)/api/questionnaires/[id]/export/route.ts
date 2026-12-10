@@ -1,12 +1,7 @@
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
-import {
-  buildResponsesCsv,
-  type StoredResponseRecord,
-} from "@/lib/questionnaire-results";
-import type {
-  SurveyAnswersMap,
-  SurveySectionDef,
-} from "@/lib/questionnaire-validation";
+import { buildResponsesCsv } from "@/lib/questionnaire-results";
+import { fetchAllQuestionnaireResponses } from "@/lib/questionnaire-responses";
+import type { SurveySectionDef } from "@/lib/questionnaire-validation";
 
 export async function GET(
   _request: Request,
@@ -41,13 +36,11 @@ export async function GET(
     return Response.json({ error: "Questionnaire not found" }, { status: 404 });
   }
 
-  const responsesRes = await payload.find({
-    collection: "responses",
-    where: { questionnaire: { equals: questionnaire.id } },
-    sort: "submittedAt",
-    limit: 10000,
-    overrideAccess: true,
-  });
+  const storedResponses = await fetchAllQuestionnaireResponses(
+    payload,
+    questionnaire.id,
+    ["submittedAt", "id"],
+  );
 
   const sections: SurveySectionDef[] = (questionnaire.sections ?? []).map(
     (section, sIdx) => ({
@@ -63,17 +56,6 @@ export async function GET(
         scaleMinLabel: q.scaleMinLabel ?? null,
         scaleMaxLabel: q.scaleMaxLabel ?? null,
       })),
-    }),
-  );
-
-  const storedResponses: StoredResponseRecord[] = responsesRes.docs.map(
-    (doc) => ({
-      id: doc.id,
-      submittedAt: doc.submittedAt,
-      answers:
-        doc.answers && typeof doc.answers === "object" && !Array.isArray(doc.answers)
-          ? (doc.answers as SurveyAnswersMap)
-          : {},
     }),
   );
 

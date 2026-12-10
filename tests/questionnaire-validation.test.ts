@@ -3,6 +3,7 @@ import {
   MAX_ANSWERS_BYTES,
   signFormTimestamp,
   validatePublicSubmission,
+  verifyFormTimestamp,
   type SurveySectionDef,
 } from "../lib/questionnaire-validation";
 
@@ -146,6 +147,41 @@ describe("validatePublicSubmission", () => {
     expect(res.ok).toBe(false);
   });
 
+  it("returns the one-time nonce used to sign the form token", () => {
+    const issued = 1_700_000_000_000;
+    const fd = makeBaseFormData(issued);
+    fd.set("q_q-01", "Endayesus");
+    fd.set("q_q-03", "3");
+
+    const res = validatePublicSubmission({
+      formData: fd,
+      sections: SAMPLE_SECTIONS,
+      secret: SECRET,
+      nowMs: issued + 5000,
+    });
+
+    expect(res.ok).toBe(true);
+    expect(res.submissionNonce).toMatch(/^[a-f0-9]{32}$/);
+  });
+
+  it("rejects legacy two-part tokens without a nonce", () => {
+    const issued = 1_700_000_000_000;
+    const fd = makeBaseFormData(issued);
+    fd.set("formToken", `${issued}.deadbeef`);
+    fd.set("q_q-01", "Endayesus");
+    fd.set("q_q-03", "3");
+
+    const res = validatePublicSubmission({
+      formData: fd,
+      sections: SAMPLE_SECTIONS,
+      secret: SECRET,
+      nowMs: issued + 5000,
+    });
+
+    expect(res.ok).toBe(false);
+    expect(res.formError).toContain("reload");
+  });
+
   it("rejects payloads exceeding MAX_ANSWERS_BYTES", () => {
     const manyTextSections: SurveySectionDef[] = [
       {
@@ -176,5 +212,25 @@ describe("validatePublicSubmission", () => {
 
     expect(res.ok).toBe(false);
     expect(res.formError).toContain("maximum allowed size");
+  });
+});
+
+describe("form token nonces", () => {
+  it("embeds a different nonce each time the same timestamp is signed", () => {
+    const issued = 1_700_000_000_000;
+    const first = signFormTimestamp(issued, SECRET);
+    const second = signFormTimestamp(issued, SECRET);
+
+    expect(first).not.toBe(second);
+
+    const firstCheck = verifyFormTimestamp(first, SECRET, issued + 5000);
+    const secondCheck = verifyFormTimestamp(second, SECRET, issued + 5000);
+
+    expect(firstCheck.ok).toBe(true);
+    expect(secondCheck.ok).toBe(true);
+    if (!firstCheck.ok || !secondCheck.ok) return;
+
+    expect(firstCheck.nonce).toMatch(/^[a-f0-9]{32}$/);
+    expect(firstCheck.nonce).not.toBe(secondCheck.nonce);
   });
 });

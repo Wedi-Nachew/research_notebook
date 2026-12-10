@@ -1,45 +1,66 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/app/(frontend)/components/app-nav";
+import { Pagination } from "@/app/(frontend)/components/pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
+import { collectAllPages } from "@/lib/payload-pagination";
 import { createRequirementAction } from "./actions";
 import { RequirementForm } from "./requirement-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function RequirementsPage() {
+const REQUIREMENTS_PAGE_SIZE = 25;
+
+export default async function RequirementsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
+  const { page: rawPage } = await searchParams;
+  const page = parsePageParam(rawPage);
+
   const payload = await getPayloadClient();
-  const [requirementsRes, findingsRes] = await Promise.all([
+  const [requirementsRes, findingDocs] = await Promise.all([
     payload.find({
       collection: "requirements",
       sort: "code",
       depth: 1,
-      limit: 200,
+      limit: REQUIREMENTS_PAGE_SIZE,
+      page,
       overrideAccess: true,
     }),
-    payload.find({
-      collection: "findings",
-      sort: "code",
-      limit: 200,
-      overrideAccess: true,
-    }),
+    collectAllPages((findingPage) =>
+      payload.find({
+        collection: "findings",
+        sort: "code",
+        limit: 200,
+        page: findingPage,
+        overrideAccess: true,
+      }),
+    ),
   ]);
 
-  const findings = findingsRes.docs.map((f) => ({
+  const lastPage = Math.max(1, requirementsRes.totalPages);
+  if (page > lastPage) {
+    redirect(lastPage === 1 ? "/requirements" : `/requirements?page=${lastPage}`);
+  }
+
+  const findings = findingDocs.map((f) => ({
     id: f.id,
     code: f.code,
     title: f.title,
   }));
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="requirements" />
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Requirements</h1>
@@ -124,6 +145,13 @@ export default async function RequirementsPage() {
               })}
             </ul>
           )}
+
+          <Pagination
+            page={requirementsRes.page ?? page}
+            totalPages={requirementsRes.totalPages}
+            basePath="/requirements"
+            label="Requirements pagination"
+          />
         </section>
       </main>
     </div>

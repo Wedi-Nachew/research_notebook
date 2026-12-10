@@ -47,7 +47,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium text-slate-800">
+        <label htmlFor="email" className="text-sm font-medium text-[var(--text)]">
           Email
         </label>
         <input
@@ -58,7 +58,7 @@ export function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
           placeholder="teammate@mu-facilitycare.local"
         />
       </div>
@@ -66,7 +66,7 @@ export function LoginForm() {
       <div className="flex flex-col gap-1.5">
         <label
           htmlFor="password"
-          className="text-sm font-medium text-slate-800"
+          className="text-sm font-medium text-[var(--text)]"
         >
           Password
         </label>
@@ -78,7 +78,7 @@ export function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
         />
       </div>
 
@@ -94,7 +94,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+        className="mt-1 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-strong)] disabled:opacity-50"
       >
         {submitting ? "Signing in..." : "Sign in"}
       </button>

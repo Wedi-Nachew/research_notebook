@@ -302,6 +302,10 @@ export interface Response {
     | number
     | boolean
     | null;
+  /**
+   * One-time signed form nonce. Prevents the same form token from being submitted twice.
+   */
+  submissionNonce?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -540,6 +544,7 @@ export interface ResponsesSelect<T extends boolean = true> {
   questionnaire?: T;
   submittedAt?: T;
   answers?: T;
+  submissionNonce?: T;
   updatedAt?: T;
   createdAt?: T;
 }

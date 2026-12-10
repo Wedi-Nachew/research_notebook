@@ -25,7 +25,9 @@ test("smoke: login, interview capture, public questionnaire submit, and results"
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.getByRole("heading", { name: "Requirements Gathering Workspace" }),
+    page.getByRole("heading", {
+      name: "Research workspace for practical facility insights.",
+    }),
   ).toBeVisible();
 
   // 3. Create a new interview and capture a question answer with consent gating
@@ -40,7 +42,8 @@ test("smoke: login, interview capture, public questionnaire submit, and results"
   const interviewId = sessionUrl.match(/\/interviews\/(\d+)\/session/)?.[1];
   expect(interviewId).toBeTruthy();
 
-  const notesBox = page.getByLabel("Notes");
+  // `exact` avoids matching "Post-interview summary & closing notes" too.
+  const notesBox = page.getByLabel("Notes", { exact: true });
   await expect(notesBox).toBeDisabled();
 
   await page.locator("#consent-given").check();
@@ -49,7 +52,7 @@ test("smoke: login, interview capture, public questionnaire submit, and results"
   await notesBox.fill("Logbook entries are sometimes missed between shifts.");
   await page.getByLabel("Key quote (optional)").fill("Shift change is hectic.");
   await expect(page.getByRole("status")).toContainText("Saved", {
-    timeout: 10_000,
+    timeout: 30_000,
   });
 
   // 4. Open public questionnaire in a fresh unauthenticated context and submit

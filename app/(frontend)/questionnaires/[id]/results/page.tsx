@@ -2,14 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
-import {
-  aggregateQuestionnaireResults,
-  type StoredResponseRecord,
-} from "@/lib/questionnaire-results";
-import type {
-  SurveyAnswersMap,
-  SurveySectionDef,
-} from "@/lib/questionnaire-validation";
+import { aggregateQuestionnaireResults } from "@/lib/questionnaire-results";
+import { fetchAllQuestionnaireResponses } from "@/lib/questionnaire-responses";
+import type { SurveySectionDef } from "@/lib/questionnaire-validation";
 
 export const dynamic = "force-dynamic";
 
@@ -44,13 +39,11 @@ export default async function QuestionnaireResultsPage({
     notFound();
   }
 
-  const responsesRes = await payload.find({
-    collection: "responses",
-    where: { questionnaire: { equals: questionnaire.id } },
-    sort: "-submittedAt",
-    limit: 5000,
-    overrideAccess: true,
-  });
+  const storedResponses = await fetchAllQuestionnaireResponses(
+    payload,
+    questionnaire.id,
+    ["-submittedAt", "id"],
+  );
 
   const sections: SurveySectionDef[] = (questionnaire.sections ?? []).map(
     (section, sIdx) => ({
@@ -66,17 +59,6 @@ export default async function QuestionnaireResultsPage({
         scaleMinLabel: q.scaleMinLabel ?? null,
         scaleMaxLabel: q.scaleMaxLabel ?? null,
       })),
-    }),
-  );
-
-  const storedResponses: StoredResponseRecord[] = responsesRes.docs.map(
-    (doc) => ({
-      id: doc.id,
-      submittedAt: doc.submittedAt,
-      answers:
-        doc.answers && typeof doc.answers === "object" && !Array.isArray(doc.answers)
-          ? (doc.answers as SurveyAnswersMap)
-          : {},
     }),
   );
 

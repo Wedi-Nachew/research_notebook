@@ -55,6 +55,9 @@ export function InterviewSessionClient({
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Saves run one at a time so a slow request can never overwrite newer notes.
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const queuedSaveCountRef = useRef(0);
   const latestPayloadRef = useRef<SaveSessionInput>({
     interviewId,
     consentGiven: initialConsentGiven,
@@ -85,24 +88,45 @@ export function InterviewSessionClient({
     };
   }, [interviewId, consentGiven, audioRecorded, status, summary, answers]);
 
-  const flushSave = useCallback(async (override?: SaveSessionInput) => {
+  const flushSave = useCallback((override?: SaveSessionInput) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+
     const payloadToSave = override ?? latestPayloadRef.current;
+    queuedSaveCountRef.current += 1;
     setSaveState("saving");
     setSaveError(null);
-    const result = await saveInterviewSessionAction(payloadToSave);
-    if (result.ok) {
-      setSaveState("saved");
-      if (result.savedAt) {
-        setLastSavedTime(new Date(result.savedAt).toLocaleTimeString());
-      }
-    } else {
-      setSaveState("error");
-      setSaveError(result.error ?? "Could not save changes.");
-    }
+
+    saveChainRef.current = saveChainRef.current
+      .then(async () => {
+        const result = await saveInterviewSessionAction(payloadToSave);
+        queuedSaveCountRef.current = Math.max(
+          0,
+          queuedSaveCountRef.current - 1,
+        );
+
+        if (result.ok) {
+          if (queuedSaveCountRef.current === 0) {
+            setSaveState("saved");
+            if (result.savedAt) {
+              setLastSavedTime(new Date(result.savedAt).toLocaleTimeString());
+            }
+          }
+        } else {
+          setSaveState("error");
+          setSaveError(result.error ?? "Could not save changes.");
+        }
+      })
+      .catch(() => {
+        queuedSaveCountRef.current = Math.max(
+          0,
+          queuedSaveCountRef.current - 1,
+        );
+        setSaveState("error");
+        setSaveError("Could not save changes.");
+      });
   }, []);
 
   const scheduleAutosave = useCallback(() => {
@@ -112,17 +136,21 @@ export function InterviewSessionClient({
       clearTimeout(timerRef.current);
     }
     timerRef.current = setTimeout(() => {
-      void flushSave();
+      flushSave();
     }, 700);
   }, [flushSave]);
 
   useEffect(() => {
     return () => {
+      // Flush a pending debounced edit when the user navigates away instead of
+      // silently dropping the last few keystrokes.
       if (timerRef.current) {
         clearTimeout(timerRef.current);
+        timerRef.current = null;
+        flushSave();
       }
     };
-  }, []);
+  }, [flushSave]);
 
   function updateAnswer(
     index: number,

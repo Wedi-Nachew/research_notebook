@@ -1,45 +1,66 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppNav } from "@/app/(frontend)/components/app-nav";
+import { Pagination } from "@/app/(frontend)/components/pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
+import { collectAllPages } from "@/lib/payload-pagination";
 import { createFindingAction } from "./actions";
 import { FindingForm } from "./finding-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function FindingsPage() {
+const FINDINGS_PAGE_SIZE = 25;
+
+export default async function FindingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
+  const { page: rawPage } = await searchParams;
+  const page = parsePageParam(rawPage);
+
   const payload = await getPayloadClient();
-  const [findingsRes, interviewsRes] = await Promise.all([
+  const [findingsRes, interviewDocs] = await Promise.all([
     payload.find({
       collection: "findings",
       sort: "code",
       depth: 1,
-      limit: 200,
+      limit: FINDINGS_PAGE_SIZE,
+      page,
       overrideAccess: true,
     }),
-    payload.find({
-      collection: "interviews",
-      sort: "participantCode",
-      limit: 200,
-      overrideAccess: true,
-    }),
+    collectAllPages((interviewPage) =>
+      payload.find({
+        collection: "interviews",
+        sort: "participantCode",
+        limit: 200,
+        page: interviewPage,
+        overrideAccess: true,
+      }),
+    ),
   ]);
 
-  const interviews = interviewsRes.docs.map((iv) => ({
+  const lastPage = Math.max(1, findingsRes.totalPages);
+  if (page > lastPage) {
+    redirect(lastPage === 1 ? "/findings" : `/findings?page=${lastPage}`);
+  }
+
+  const interviews = interviewDocs.map((iv) => ({
     id: iv.id,
     participantCode: iv.participantCode,
     campus: iv.campus,
   }));
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppNav user={user} active="findings" />
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Findings</h1>
@@ -121,6 +142,13 @@ export default async function FindingsPage() {
               })}
             </ul>
           )}
+
+          <Pagination
+            page={findingsRes.page ?? page}
+            totalPages={findingsRes.totalPages}
+            basePath="/findings"
+            label="Findings pagination"
+          />
         </section>
       </main>
     </div>

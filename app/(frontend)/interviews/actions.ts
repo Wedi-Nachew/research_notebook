@@ -56,6 +56,19 @@ export async function createInterviewAction(
 
   const payload = await getPayloadClient();
 
+  const existing = await payload.find({
+    collection: "interviews",
+    where: { participantCode: { equals: parsed.data.participantCode } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  if (existing.docs.length > 0) {
+    return {
+      error: `Participant code "${parsed.data.participantCode}" is already in use. Open the existing interview or choose a different code.`,
+    };
+  }
+
   let guideQuestions: Array<{ text: string }> = [];
   try {
     const guide = await payload.findByID({
@@ -96,9 +109,10 @@ export async function createInterviewAction(
     });
     createdId = created.id;
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to create interview.";
-    return { error: message };
+    console.error("Failed to create interview:", error);
+    return {
+      error: "Could not create the interview. Please check the details and try again.",
+    };
   }
 
   revalidatePath("/interviews");
@@ -187,9 +201,10 @@ export async function saveInterviewSessionAction(
     revalidatePath("/interviews");
     return { ok: true, savedAt: new Date().toISOString() };
   } catch (error) {
+    console.error("Failed to save interview session:", error);
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "Failed to save session.",
+      error: "Could not save changes. Check your connection and try again.",
     };
   }
 }

@@ -40,5 +40,16 @@ export const Responses: CollectionConfig = {
         description: "JSON map keyed by question ID.",
       },
     },
+    {
+      name: "submissionNonce",
+      type: "text",
+      unique: true,
+      admin: {
+        hidden: true,
+        readOnly: true,
+        description:
+          "One-time signed form nonce. Prevents the same form token from being submitted twice.",
+      },
+    },
   ],
 };
