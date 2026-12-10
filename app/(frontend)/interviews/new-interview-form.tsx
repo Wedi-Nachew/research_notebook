@@ -142,6 +142,49 @@ export function NewInterviewForm({
         />
       </div>
 
+      <fieldset className="flex flex-col gap-2 sm:col-span-2">
+        <legend className="text-sm font-medium text-slate-800">
+          Collection mode
+        </legend>
+        <p className="text-xs text-slate-500">
+          Choose how answers are collected. For interviews that are hard to
+          reach in person, create a shared link and let the interviewee answer
+          the questions remotely.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 has-checked:border-slate-900 has-checked:bg-slate-50">
+            <input
+              type="radio"
+              name="collectionMode"
+              value="in-person"
+              defaultChecked
+              className="mt-0.5 h-4 w-4 shrink-0 border-slate-400"
+            />
+            <span>
+              <span className="block font-medium">In person</span>
+              <span className="block text-xs text-slate-500">
+                Interviewer records notes in the session screen.
+              </span>
+            </span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 has-checked:border-slate-900 has-checked:bg-slate-50">
+            <input
+              type="radio"
+              name="collectionMode"
+              value="shared"
+              className="mt-0.5 h-4 w-4 shrink-0 border-slate-400"
+            />
+            <span>
+              <span className="block font-medium">Shared link</span>
+              <span className="block text-xs text-slate-500">
+                Interviewee opens a public link, picks a language, and answers
+                the questions themselves.
+              </span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
       {state.error && (
         <p
           role="alert"

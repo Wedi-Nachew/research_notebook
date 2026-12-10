@@ -82,6 +82,72 @@ export const Interviews: CollectionConfig = {
       },
     },
     {
+      name: "collectionMode",
+      label: "Collection mode",
+      type: "select",
+      required: true,
+      defaultValue: "in-person",
+      options: [
+        { label: "In person — interviewer records notes", value: "in-person" },
+        {
+          label: "Shared link — interviewee answers remotely",
+          value: "shared",
+        },
+      ],
+    },
+    {
+      name: "shareToken",
+      type: "text",
+      unique: true,
+      index: true,
+      admin: {
+        hidden: true,
+        readOnly: true,
+        description:
+          "Secret token used by the public shared-interview link. Do not share this field directly; use the generated link.",
+      },
+    },
+    {
+      name: "shareStatus",
+      label: "Share link status",
+      type: "select",
+      required: true,
+      defaultValue: "open",
+      options: [
+        { label: "Open — accepting a response", value: "open" },
+        { label: "Closed — no longer accepting responses", value: "closed" },
+      ],
+      admin: {
+        description:
+          "Only applies to interviews collected through a shared link.",
+      },
+    },
+    {
+      name: "submittedAt",
+      label: "Remote response submitted at",
+      type: "date",
+      admin: {
+        date: {
+          pickerAppearance: "dayAndTime",
+        },
+        description:
+          "Set automatically when an interviewee submits through the shared link.",
+      },
+    },
+    {
+      name: "responseLanguage",
+      label: "Shared response language",
+      type: "select",
+      options: [
+        { label: "English", value: "en" },
+        { label: "Amharic", value: "am" },
+      ],
+      admin: {
+        description:
+          "Language the interviewee selected for the shared interview questions.",
+      },
+    },
+    {
       name: "status",
       type: "select",
       required: true,
@@ -99,6 +165,11 @@ export const Interviews: CollectionConfig = {
           name: "questionText",
           type: "textarea",
           required: true,
+        },
+        {
+          name: "questionTextAm",
+          label: "Question text (Amharic)",
+          type: "textarea",
         },
         {
           name: "notes",

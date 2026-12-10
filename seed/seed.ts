@@ -7,6 +7,14 @@ import type { ParsedInstruments, ParsedQuestionnaire } from "./parse-instruments
 const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 
+interface GuideTranslation {
+  titleAm: string;
+  goalAm: string;
+  questions: Array<{ order: number; textAm: string }>;
+}
+
+type GuideTranslations = Record<string, GuideTranslation>;
+
 const TIGRINYA_SAMPLE: ParsedQuestionnaire = {
   title: "MU FacilityCare — ናይ ተምሃሮ ናሙና ሕቶታት (Tigrinya Sample)",
   slug: "tigrinya-sample",
@@ -127,10 +135,19 @@ async function seedAll() {
   const raw = await readFile(jsonPath, "utf8");
   const parsed = JSON.parse(raw) as ParsedInstruments;
 
+  const translationsPath = path.join(
+    process.cwd(),
+    "seed",
+    "interview-translations.json",
+  );
+  const translationsRaw = await readFile(translationsPath, "utf8");
+  const translations = JSON.parse(translationsRaw) as GuideTranslations;
+
   const { default: config } = await import("@payload-config");
   const payload = await getPayload({ config });
 
   for (const guide of parsed.interviewGuides) {
+    const translation = translations[guide.group];
     const existing = await payload.find({
       collection: "interview-guides",
       where: { group: { equals: guide.group } },
@@ -142,6 +159,9 @@ async function seedAll() {
       id: `guide-${guide.group}-q-${q.order}`,
       order: q.order,
       text: q.text,
+      textAm:
+        translation?.questions.find((item) => item.order === q.order)?.textAm ??
+        "",
       probes: q.probes,
     }));
 
@@ -151,8 +171,10 @@ async function seedAll() {
         id: existing.docs[0].id,
         data: {
           title: guide.title,
+          titleAm: translation?.titleAm ?? "",
           group: guide.group,
           goal: guide.goal,
+          goalAm: translation?.goalAm ?? "",
           questions: questionsData,
         },
         overrideAccess: true,
@@ -163,8 +185,10 @@ async function seedAll() {
         collection: "interview-guides",
         data: {
           title: guide.title,
+          titleAm: translation?.titleAm ?? "",
           group: guide.group,
           goal: guide.goal,
+          goalAm: translation?.goalAm ?? "",
           questions: questionsData,
         },
         overrideAccess: true,

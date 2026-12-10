@@ -20,6 +20,15 @@ export const InterviewGuides: CollectionConfig = {
       required: true,
     },
     {
+      name: "titleAm",
+      label: "Title (Amharic)",
+      type: "text",
+      admin: {
+        description:
+          "Optional Amharic title shown when the interviewer or shared respondent selects Amharic.",
+      },
+    },
+    {
       name: "group",
       type: "select",
       required: true,
@@ -38,6 +47,15 @@ export const InterviewGuides: CollectionConfig = {
       required: true,
     },
     {
+      name: "goalAm",
+      label: "Goal (Amharic)",
+      type: "textarea",
+      admin: {
+        description:
+          "Optional Amharic goal shown when the interviewer or shared respondent selects Amharic.",
+      },
+    },
+    {
       name: "questions",
       type: "array",
       required: true,
@@ -53,6 +71,15 @@ export const InterviewGuides: CollectionConfig = {
           name: "text",
           type: "textarea",
           required: true,
+        },
+        {
+          name: "textAm",
+          label: "Question text (Amharic)",
+          type: "textarea",
+          admin: {
+            description:
+              "Optional Amharic translation. English is shown as a fallback when this is blank.",
+          },
         },
         {
           name: "probes",

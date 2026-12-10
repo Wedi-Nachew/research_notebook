@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { createInterviewShareToken } from "@/lib/interview-share";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 
 const createInterviewSchema = z.object({
@@ -24,6 +25,7 @@ const createInterviewSchema = z.object({
     .trim()
     .min(1, "Interviewers field is required.")
     .max(120),
+  collectionMode: z.enum(["in-person", "shared"]).default("in-person"),
 });
 
 export interface CreateInterviewState {
@@ -46,6 +48,7 @@ export async function createInterviewAction(
     campus: formData.get("campus"),
     participantRole: formData.get("participantRole"),
     interviewers: formData.get("interviewers"),
+    collectionMode: formData.get("collectionMode") ?? "in-person",
   });
 
   if (!parsed.success) {
@@ -69,7 +72,7 @@ export async function createInterviewAction(
     };
   }
 
-  let guideQuestions: Array<{ text: string }> = [];
+  let guideQuestions: Array<{ text: string; textAm?: string }> = [];
   try {
     const guide = await payload.findByID({
       collection: "interview-guides",
@@ -79,13 +82,15 @@ export async function createInterviewAction(
     const rawQuestions = Array.isArray(guide.questions) ? guide.questions : [];
     guideQuestions = [...rawQuestions]
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((q) => ({ text: q.text }));
+      .map((q) => ({ text: q.text, textAm: q.textAm ?? "" }));
   } catch {
     return { error: "Selected interview guide could not be loaded." };
   }
 
   let createdId: number | string;
   try {
+    const isShared = parsed.data.collectionMode === "shared";
+    const shareToken = isShared ? createInterviewShareToken() : null;
     const created = await payload.create({
       collection: "interviews",
       data: {
@@ -95,11 +100,15 @@ export async function createInterviewAction(
         campus: parsed.data.campus,
         participantRole: parsed.data.participantRole,
         interviewers: parsed.data.interviewers,
+        collectionMode: parsed.data.collectionMode,
+        shareToken,
+        shareStatus: isShared ? "open" : "closed",
         consentGiven: false,
         audioRecorded: false,
         status: "draft",
         answers: guideQuestions.map((q) => ({
           questionText: q.text,
+          questionTextAm: q.textAm ?? "",
           notes: "",
           keyQuote: "",
         })),
@@ -122,6 +131,7 @@ export async function createInterviewAction(
 const sessionAnswerSchema = z.object({
   id: z.string().optional(),
   questionText: z.string().min(1).max(2000),
+  questionTextAm: z.string().max(2000).optional(),
   notes: z.string().max(10000),
   keyQuote: z.string().max(2000),
 });
@@ -131,6 +141,7 @@ const saveSessionSchema = z.object({
   consentGiven: z.boolean(),
   audioRecorded: z.boolean(),
   status: z.enum(["draft", "complete"]),
+  shareStatus: z.enum(["open", "closed"]).optional(),
   summary: z.string().max(10000),
   answers: z.array(sessionAnswerSchema).max(50),
 });
@@ -140,10 +151,12 @@ export interface SaveSessionInput {
   consentGiven: boolean;
   audioRecorded: boolean;
   status: "draft" | "complete";
+  shareStatus?: "open" | "closed";
   summary: string;
   answers: Array<{
     id?: string;
     questionText: string;
+    questionTextAm?: string;
     notes: string;
     keyQuote: string;
   }>;
@@ -186,10 +199,16 @@ export async function saveInterviewSessionAction(
         consentGiven: parsed.data.consentGiven,
         audioRecorded: parsed.data.audioRecorded,
         status: parsed.data.status,
+        ...(parsed.data.shareStatus !== undefined
+          ? { shareStatus: parsed.data.shareStatus }
+          : {}),
         summary: parsed.data.summary,
         answers: parsed.data.answers.map((a) => ({
           ...(a.id ? { id: a.id } : {}),
           questionText: a.questionText,
+          ...(a.questionTextAm !== undefined
+            ? { questionTextAm: a.questionTextAm }
+            : {}),
           notes: a.notes,
           keyQuote: a.keyQuote,
         })),

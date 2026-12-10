@@ -3,7 +3,7 @@
 Internal requirements-gathering web application for the 3-person **MU FacilityCare** final-year project team at Mekelle University.
 
 It provides one private workspace to:
-1. Capture semi-structured interview notes against fixed interview guides (**Groups A–E**).
+1. Capture semi-structured interview notes against fixed interview guides (**Groups A–E**), with questions shown in **English or Amharic** for the interviewer, and free-text answers in any language. Interviews can also be collected **remotely via a shared link** (`/i/[token]`) when travel is impractical: the interviewee picks English or Amharic and answers the questions themselves.
 2. Build and publish an anonymous, low-bandwidth, mobile-first student questionnaire (`/q/[slug]`) with English and Ge'ez (Tigrinya/Amharic) UTF-8 support and view aggregated results.
 3. Synthesize **Findings** (`F-01…`), define **Requirements** (`FR-01` / `NFR-01…`), and audit coverage in a **Traceability Matrix** (`/traceability`).
 
@@ -61,6 +61,7 @@ Copy `.env.example` to `.env.local` and fill in values:
    - Payload Admin: `http://localhost:3000/admin`
    - Public student questionnaire: `http://localhost:3000/q/student-survey`
    - Public Tigrinya sample: `http://localhost:3000/q/tigrinya-sample`
+   - Remote shared interview: generated per interview as `http://localhost:3000/i/<token>` (choose **Shared link** under Collection mode when creating an interview)
 6. **Create team member accounts:**
    Sign in to `/admin` as the seeded `admin`, open **Users**, and create accounts for the other 2–4 teammates with role `member` (or `admin`). Public sign-up is disabled.
 
@@ -131,3 +132,5 @@ Perform a weekly backup every Friday (or after each field-data batch):
 6. **Public spam/replay protection without cookies/IP logging:** `/q/[slug]` uses a hidden honeypot input (`website`), a 32 KB serialized answers payload limit, and an HMAC-signed server render token containing a timestamp plus a one-time nonce. The timestamp requires at least `2000 ms` before submission and expires after 24 hours; the nonce is stored under a unique index on `Responses.submissionNonce`, so replaying a signed token is rejected even inside that window. No IP logging, CAPTCHAs, cookies, or third-party scripts are involved.
 7. **Admin-managed accounts:** Public sign-up is disabled; `npm run seed:admin` creates the initial `admin` via Payload Local API, and teammates are created inside `/admin/collections/users`.
 8. **Payload `build` vs `dev` schema sync:** Local dev/seed uses Payload's Drizzle schema push; for a brand-new production database, run `npm run seed:admin` / `npm run seed` (or Drizzle migrations) before opening traffic.
+9. **Interview question languages:** Interview guides A–D carry optional Amharic translations (`titleAm`, `goalAm`, and per-question `textAm`) loaded from `seed/interview-translations.json` by `npm run seed`. Guide E is English-only and falls back to English. Interviewers toggle English/Amharic in the session; shared-link interviewees pick a language before answering. Answers are always free text and may be written in English, Tigrinya, or Amharic regardless of the question language.
+10. **Remote (shared) interviews:** When an interview is created with **Collection mode = Shared link**, a random 64-hex `shareToken` is generated and the interviewer copies the `/i/<token>` link from the session screen. The public page requires consent, at least one answer, and accepts up to 10,000 characters per answer; individual questions are skippable. Submissions mark the interview `complete`, record `submittedAt` and `responseLanguage`, and the interviewer can still review/edit the answers in the session afterwards. The link can be closed from the session with the "Accepting responses (open)" toggle.

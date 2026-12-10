@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveQuestionText } from "@/lib/interview-language";
 import {
   saveInterviewSessionAction,
   type SaveSessionInput,
@@ -10,6 +11,7 @@ import {
 export interface SessionAnswerItem {
   id?: string;
   questionText: string;
+  questionTextAm: string;
   probes: string;
   notes: string;
   keyQuote: string;
@@ -21,7 +23,14 @@ interface InterviewSessionClientProps {
   campus: string;
   participantRole: string;
   guideTitle: string;
+  guideTitleAm: string;
   guideGoal: string;
+  guideGoalAm: string;
+  collectionMode: "in-person" | "shared";
+  shareUrl: string | null;
+  initialShareStatus: "open" | "closed";
+  initialResponseLanguage: "en" | "am";
+  initialSubmittedAt: string | null;
   initialConsentGiven: boolean;
   initialAudioRecorded: boolean;
   initialStatus: "draft" | "complete";
@@ -37,7 +46,14 @@ export function InterviewSessionClient({
   campus,
   participantRole,
   guideTitle,
+  guideTitleAm,
   guideGoal,
+  guideGoalAm,
+  collectionMode,
+  shareUrl,
+  initialShareStatus,
+  initialResponseLanguage,
+  initialSubmittedAt,
   initialConsentGiven,
   initialAudioRecorded,
   initialStatus,
@@ -49,10 +65,17 @@ export function InterviewSessionClient({
   const [status, setStatus] = useState<"draft" | "complete">(initialStatus);
   const [summary, setSummary] = useState(initialSummary);
   const [answers, setAnswers] = useState<SessionAnswerItem[]>(initialAnswers);
+  const [questionLanguage, setQuestionLanguage] = useState<"en" | "am">(
+    initialResponseLanguage,
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<"open" | "closed">(
+    initialShareStatus,
+  );
+  const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Saves run one at a time so a slow request can never overwrite newer notes.
@@ -64,12 +87,15 @@ export function InterviewSessionClient({
     audioRecorded: initialAudioRecorded,
     status: initialStatus,
     summary: initialSummary,
-    answers: initialAnswers.map(({ id, questionText, notes, keyQuote }) => ({
-      id,
-      questionText,
-      notes,
-      keyQuote,
-    })),
+    answers: initialAnswers.map(
+      ({ id, questionText, questionTextAm, notes, keyQuote }) => ({
+        id,
+        questionText,
+        questionTextAm,
+        notes,
+        keyQuote,
+      }),
+    ),
   });
 
   useEffect(() => {
@@ -79,12 +105,15 @@ export function InterviewSessionClient({
       audioRecorded,
       status,
       summary,
-      answers: answers.map(({ id, questionText, notes, keyQuote }) => ({
-        id,
-        questionText,
-        notes,
-        keyQuote,
-      })),
+      answers: answers.map(
+        ({ id, questionText, questionTextAm, notes, keyQuote }) => ({
+          id,
+          questionText,
+          questionTextAm,
+          notes,
+          keyQuote,
+        }),
+      ),
     };
   }, [interviewId, consentGiven, audioRecorded, status, summary, answers]);
 
@@ -164,16 +193,29 @@ export function InterviewSessionClient({
       );
       latestPayloadRef.current = {
         ...latestPayloadRef.current,
-        answers: next.map(({ id, questionText, notes, keyQuote }) => ({
-          id,
-          questionText,
-          notes,
-          keyQuote,
-        })),
+        answers: next.map(
+          ({ id, questionText, questionTextAm, notes, keyQuote }) => ({
+            id,
+            questionText,
+            questionTextAm,
+            notes,
+            keyQuote,
+          }),
+        ),
       };
       return next;
     });
     scheduleAutosave();
+  }
+
+  function handleShareStatusChange(nextStatus: "open" | "closed") {
+    setShareStatus(nextStatus);
+    const nextPayload: SaveSessionInput = {
+      ...latestPayloadRef.current,
+      shareStatus: nextStatus,
+    };
+    latestPayloadRef.current = nextPayload;
+    void flushSave(nextPayload);
   }
 
   function handleConsentChange(checked: boolean) {
@@ -216,6 +258,32 @@ export function InterviewSessionClient({
       ? Math.round(((currentIndex + 1) / totalQuestions) * 100)
       : 0;
 
+  const displayedTitle = resolveQuestionText(
+    { text: guideTitle, textAm: guideTitleAm },
+    questionLanguage,
+  );
+  const displayedGoal = resolveQuestionText(
+    { text: guideGoal, textAm: guideGoalAm },
+    questionLanguage,
+  );
+  const displayedQuestionText = currentQuestion
+    ? resolveQuestionText(
+        { text: currentQuestion.questionText, textAm: currentQuestion.questionTextAm },
+        questionLanguage,
+      )
+    : "";
+
+  async function copyShareLink() {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyState("copied");
+      setTimeout(() => setCopyState("idle"), 2000);
+    } catch {
+      setCopyState("idle");
+    }
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
       {/* Top header */}
@@ -235,13 +303,39 @@ export function InterviewSessionClient({
               {campus} · {participantRole}
             </span>
           </div>
-          <p className="mt-1 text-sm font-medium text-slate-700">{guideTitle}</p>
-          {guideGoal && (
-            <p className="mt-0.5 text-xs text-slate-600">Goal: {guideGoal}</p>
+          <p className="mt-1 text-sm font-medium text-slate-700">
+            {displayedTitle}
+          </p>
+          {displayedGoal && (
+            <p className="mt-0.5 text-xs text-slate-600">
+              Goal: {displayedGoal}
+            </p>
           )}
         </div>
 
         <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="question-language"
+              className="text-xs font-medium text-slate-600"
+            >
+              Questions
+            </label>
+            <select
+              id="question-language"
+              value={questionLanguage}
+              onChange={(e) =>
+                setQuestionLanguage(
+                  e.target.value === "am" ? "am" : "en",
+                )
+              }
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            >
+              <option value="en">English</option>
+              <option value="am">አማርኛ</option>
+            </select>
+          </div>
+
           <div
             role="status"
             aria-live="polite"
@@ -297,6 +391,70 @@ export function InterviewSessionClient({
         >
           {saveError}
         </div>
+      )}
+
+      {/* Shared-link panel for remote interviews */}
+      {collectionMode === "shared" && shareUrl && (
+        <section
+          aria-label="Share interview link"
+          className="rounded-xl border border-blue-200 bg-blue-50/70 p-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Remote interview — shared link
+              </h2>
+              <p className="text-xs text-slate-600">
+                Share this link with the interviewee. They choose English or
+                Amharic and type their answers themselves.
+              </p>
+              {shareStatus === "open" && !initialSubmittedAt && (
+                <p className="text-xs font-medium text-blue-800">
+                  No response submitted yet.
+                </p>
+              )}
+              {initialSubmittedAt && (
+                <p className="text-xs font-medium text-emerald-800">
+                  Response submitted on{" "}
+                  {new Date(initialSubmittedAt).toLocaleString()}.
+                </p>
+              )}
+            </div>
+            <label className="flex cursor-pointer items-start gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={shareStatus === "open"}
+                onChange={(e) =>
+                  handleShareStatusChange(e.target.checked ? "open" : "closed")
+                }
+                className="mt-0.5 h-4 w-4 rounded border-slate-400"
+              />
+              <span className="text-slate-700">
+                Accepting responses (open)
+              </span>
+            </label>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <code className="flex-1 truncate rounded-md border border-blue-200 bg-white px-3 py-2 text-xs text-slate-700">
+              {shareUrl}
+            </code>
+            <button
+              type="button"
+              onClick={() => void copyShareLink()}
+              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              {copyState === "copied" ? "Copied!" : "Copy link"}
+            </button>
+          </div>
+
+          <p className="mt-3 rounded-lg border border-blue-100 bg-white/70 px-3 py-2 text-xs text-slate-600">
+            <span className="font-medium">How it works:</span> answers are
+            recorded against the questions above (with both English and Amharic
+            stored). You can review or edit them right here, just like an
+            in-person session.
+          </p>
+        </section>
       )}
 
       {/* Consent Gate */}
@@ -407,7 +565,7 @@ export function InterviewSessionClient({
               Question {currentIndex + 1}
             </p>
             <h2 className="mt-1 text-lg font-semibold leading-snug text-slate-900">
-              {currentQuestion.questionText}
+              {displayedQuestionText}
             </h2>
             {currentQuestion.probes && (
               <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">

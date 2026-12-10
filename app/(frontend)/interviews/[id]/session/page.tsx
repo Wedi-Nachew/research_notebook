@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/app/(frontend)/components/app-nav";
+import { getSharedInterviewPath } from "@/lib/interview-share";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import {
   InterviewSessionClient,
@@ -58,11 +60,27 @@ export default async function InterviewSessionPage({
     return {
       id: existing?.id ?? undefined,
       questionText: existing?.questionText || gq.text,
+      questionTextAm: existing?.questionTextAm ?? gq.textAm ?? "",
       probes: gq.probes ?? "",
       notes: existing?.notes ?? "",
       keyQuote: existing?.keyQuote ?? "",
     };
   });
+
+  const collectionMode = interview.collectionMode ?? "in-person";
+  const shareToken =
+    typeof interview.shareToken === "string" ? interview.shareToken : null;
+
+  // Build an absolute URL for the share link so the interviewer can hand it
+  // to the interviewee directly (works in dev and in production behind a
+  // proxy / Vercel).
+  let shareUrl: string | null = null;
+  if (collectionMode === "shared" && shareToken) {
+    const requestHeaders = await headers();
+    const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "localhost:3000";
+    const proto = requestHeaders.get("x-forwarded-proto") || "http";
+    shareUrl = `${proto}://${host}${getSharedInterviewPath(shareToken)}`;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -73,7 +91,18 @@ export default async function InterviewSessionPage({
         campus={interview.campus}
         participantRole={interview.participantRole}
         guideTitle={guide.title}
+        guideTitleAm={guide.titleAm ?? ""}
         guideGoal={guide.goal}
+        guideGoalAm={guide.goalAm ?? ""}
+        collectionMode={collectionMode}
+        shareUrl={shareUrl}
+        initialShareStatus={
+          interview.shareStatus === "closed" ? "closed" : "open"
+        }
+        initialResponseLanguage={
+          interview.responseLanguage === "am" ? "am" : "en"
+        }
+        initialSubmittedAt={interview.submittedAt ?? null}
         initialConsentGiven={Boolean(interview.consentGiven)}
         initialAudioRecorded={Boolean(interview.audioRecorded)}
         initialStatus={interview.status === "complete" ? "complete" : "draft"}

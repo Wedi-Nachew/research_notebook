@@ -162,11 +162,23 @@ export interface User {
 export interface InterviewGuide {
   id: number;
   title: string;
+  /**
+   * Optional Amharic title shown when the interviewer or shared respondent selects Amharic.
+   */
+  titleAm?: string | null;
   group: 'A' | 'B' | 'C' | 'D' | 'E';
   goal: string;
+  /**
+   * Optional Amharic goal shown when the interviewer or shared respondent selects Amharic.
+   */
+  goalAm?: string | null;
   questions: {
     order: number;
     text: string;
+    /**
+     * Optional Amharic translation. English is shown as a fallback when this is blank.
+     */
+    textAm?: string | null;
     probes?: string | null;
     id?: string | null;
   }[];
@@ -196,10 +208,28 @@ export interface Interview {
    * Record whether verbal permission was given. Do NOT upload or store audio files here.
    */
   audioRecorded: boolean;
+  collectionMode: 'in-person' | 'shared';
+  /**
+   * Secret token used by the public shared-interview link. Do not share this field directly; use the generated link.
+   */
+  shareToken?: string | null;
+  /**
+   * Only applies to interviews collected through a shared link.
+   */
+  shareStatus: 'open' | 'closed';
+  /**
+   * Set automatically when an interviewee submits through the shared link.
+   */
+  submittedAt?: string | null;
+  /**
+   * Language the interviewee selected for the shared interview questions.
+   */
+  responseLanguage?: ('en' | 'am') | null;
   status: 'draft' | 'complete';
   answers?:
     | {
         questionText: string;
+        questionTextAm?: string | null;
         notes?: string | null;
         keyQuote?: string | null;
         id?: string | null;
@@ -434,13 +464,16 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface InterviewGuidesSelect<T extends boolean = true> {
   title?: T;
+  titleAm?: T;
   group?: T;
   goal?: T;
+  goalAm?: T;
   questions?:
     | T
     | {
         order?: T;
         text?: T;
+        textAm?: T;
         probes?: T;
         id?: T;
       };
@@ -460,11 +493,17 @@ export interface InterviewsSelect<T extends boolean = true> {
   interviewers?: T;
   consentGiven?: T;
   audioRecorded?: T;
+  collectionMode?: T;
+  shareToken?: T;
+  shareStatus?: T;
+  submittedAt?: T;
+  responseLanguage?: T;
   status?: T;
   answers?:
     | T
     | {
         questionText?: T;
+        questionTextAm?: T;
         notes?: T;
         keyQuote?: T;
         id?: T;
