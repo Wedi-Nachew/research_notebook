@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getSharedInterviewPath } from "@/lib/interview-share";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import {
@@ -83,32 +82,29 @@ export default async function InterviewSessionPage({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="interviews" />
-      <InterviewSessionClient
-        interviewId={interview.id}
-        participantCode={interview.participantCode}
-        campus={interview.campus}
-        participantRole={interview.participantRole}
-        guideTitle={guide.title}
-        guideTitleAm={guide.titleAm ?? ""}
-        guideGoal={guide.goal}
-        guideGoalAm={guide.goalAm ?? ""}
-        collectionMode={collectionMode}
-        shareUrl={shareUrl}
-        initialShareStatus={
-          interview.shareStatus === "closed" ? "closed" : "open"
-        }
-        initialResponseLanguage={
-          interview.responseLanguage === "am" ? "am" : "en"
-        }
-        initialSubmittedAt={interview.submittedAt ?? null}
-        initialConsentGiven={Boolean(interview.consentGiven)}
-        initialAudioRecorded={Boolean(interview.audioRecorded)}
-        initialStatus={interview.status === "complete" ? "complete" : "draft"}
-        initialSummary={interview.summary ?? ""}
-        initialAnswers={mergedAnswers}
-      />
-    </div>
+    <InterviewSessionClient
+      interviewId={interview.id}
+      participantCode={interview.participantCode}
+      campus={interview.campus}
+      participantRole={interview.participantRole}
+      guideTitle={guide.title}
+      guideTitleAm={guide.titleAm ?? ""}
+      guideGoal={guide.goal}
+      guideGoalAm={guide.goalAm ?? ""}
+      collectionMode={collectionMode}
+      shareUrl={shareUrl}
+      initialShareStatus={
+        interview.shareStatus === "closed" ? "closed" : "open"
+      }
+      initialResponseLanguage={
+        interview.responseLanguage === "am" ? "am" : "en"
+      }
+      initialSubmittedAt={interview.submittedAt ?? null}
+      initialConsentGiven={Boolean(interview.consentGiven)}
+      initialAudioRecorded={Boolean(interview.audioRecorded)}
+      initialStatus={interview.status === "complete" ? "complete" : "draft"}
+      initialSummary={interview.summary ?? ""}
+      initialAnswers={mergedAnswers}
+    />
   );
 }

@@ -1,45 +1,57 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import { NewInterviewForm } from "./new-interview-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function InterviewsPage() {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
-
   const payload = await getPayloadClient();
-  const [guidesRes, interviewsRes] = await Promise.all([
+
+  // Start auth and both queries together instead of waiting on each round trip
+  // in sequence. The list only needs a few columns and the guide id, so avoid
+  // pulling full guide questions / answer notes for every interview row.
+  const [user, guidesRes, interviewsRes] = await Promise.all([
+    getCurrentUser(),
     payload.find({
       collection: "interview-guides",
       sort: "group",
       limit: 20,
+      depth: 0,
+      select: { title: true, group: true },
       overrideAccess: true,
     }),
     payload.find({
       collection: "interviews",
       sort: "-updatedAt",
-      depth: 1,
+      depth: 0,
       limit: 100,
+      select: {
+        participantCode: true,
+        status: true,
+        campus: true,
+        participantRole: true,
+        guide: true,
+      },
       overrideAccess: true,
     }),
   ]);
+
+  if (!user) {
+    redirect("/login");
+  }
 
   const guides = guidesRes.docs.map((g) => ({
     id: g.id,
     title: g.title,
     group: g.group,
   }));
+  const guideTitles = new Map(guides.map((guide) => [guide.id, guide.title]));
 
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="interviews" />
+    <>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -79,10 +91,17 @@ export default async function InterviewsPage() {
           ) : (
             <ul className="grid gap-3">
               {interviewsRes.docs.map((interview) => {
+                const guideId =
+                  typeof interview.guide === "number"
+                    ? interview.guide
+                    : typeof interview.guide === "object" &&
+                        interview.guide !== null
+                      ? (interview.guide as { id: number }).id
+                      : null;
                 const guideTitle =
-                  typeof interview.guide === "object" && interview.guide !== null
-                    ? interview.guide.title
-                    : `Guide #${interview.guide}`;
+                  guideId !== null
+                    ? (guideTitles.get(guideId) ?? `Guide #${guideId}`)
+                    : "Interview guide";
                 return (
                   <li
                     key={interview.id}
@@ -102,16 +121,16 @@ export default async function InterviewsPage() {
                         >
                           {interview.status}
                         </span>
-                        <span className="text-xs text-[var(--muted)]">
+                        <span className="min-w-0 break-words text-xs text-[var(--muted)]">
                           {interview.campus} · {interview.participantRole}
                         </span>
                       </div>
-                      <p className="truncate text-sm text-[var(--muted)]">{guideTitle}</p>
+                      <p className="break-words text-sm text-[var(--muted)]">{guideTitle}</p>
                     </div>
 
                     <Link
                       href={`/interviews/${interview.id}/session`}
-                      className="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong)]"
+                      className="inline-flex w-full shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-strong)] sm:w-auto"
                     >
                       Open session
                     </Link>
@@ -122,6 +141,6 @@ export default async function InterviewsPage() {
           )}
         </section>
       </main>
-    </div>
+    </>
   );
 }

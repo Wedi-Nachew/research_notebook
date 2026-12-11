@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import { updateFindingAction } from "../actions";
 import { FindingForm } from "../finding-form";
@@ -50,8 +49,7 @@ export default async function EditFindingPage({
   const boundUpdateAction = updateFindingAction.bind(null, finding.id);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="findings" />
+    <>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div>
           <Link
@@ -82,6 +80,6 @@ export default async function EditFindingPage({
           submitLabel="Save changes"
         />
       </main>
-    </div>
+    </>
   );
 }

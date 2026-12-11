@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser } from "@/lib/payload";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +11,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="home" />
+    <>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-6 shadow-[0_10px_40px_-30px_rgba(0,0,0,0.35)] sm:px-8 sm:py-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
@@ -111,6 +109,6 @@ export default async function HomePage() {
           </section>
         </div>
       </main>
-    </div>
+    </>
   );
 }

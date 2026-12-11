@@ -299,7 +299,7 @@ export function InterviewSessionClient({
             <h1 className="font-mono text-xl font-bold text-[var(--text)]">
               {participantCode}
             </h1>
-            <span className="rounded-md bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]">
+            <span className="max-w-full break-words rounded-md bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]">
               {campus} · {participantRole}
             </span>
           </div>
@@ -329,7 +329,7 @@ export function InterviewSessionClient({
                   e.target.value === "am" ? "am" : "en",
                 )
               }
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+              className="max-w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
             >
               <option value="en">English</option>
               <option value="am">አማርኛ</option>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 
 export const dynamic = "force-dynamic";
@@ -19,21 +18,39 @@ export default async function QuestionnairesListPage() {
     overrideAccess: true,
   });
 
-  const counts = await Promise.all(
-    questionnairesRes.docs.map(async (q) => {
-      const res = await payload.count({
-        collection: "responses",
-        where: { questionnaire: { equals: q.id } },
-        overrideAccess: true,
-      });
-      return [q.id, res.totalDocs] as const;
-    }),
-  );
-  const countMap = new Map(counts);
+  // One grouped fetch beats a count request per questionnaire (each one is a
+  // separate round trip on hosted Postgres).
+  const questionnaireIds = questionnairesRes.docs.map((q) => q.id);
+  const responseDocs =
+    questionnaireIds.length === 0
+      ? []
+      : (
+          await payload.find({
+            collection: "responses",
+            where: { questionnaire: { in: questionnaireIds } },
+            depth: 0,
+            select: { questionnaire: true },
+            pagination: false,
+            overrideAccess: true,
+          })
+        ).docs;
+
+  const countMap = new Map<number, number>();
+  for (const response of responseDocs) {
+    const questionnaireId =
+      typeof response.questionnaire === "number"
+        ? response.questionnaire
+        : typeof response.questionnaire === "object" &&
+            response.questionnaire !== null
+          ? (response.questionnaire as { id: number }).id
+          : null;
+    if (questionnaireId !== null) {
+      countMap.set(questionnaireId, (countMap.get(questionnaireId) ?? 0) + 1);
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="questionnaires" />
+    <>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -118,6 +135,6 @@ export default async function QuestionnairesListPage() {
           </ul>
         )}
       </main>
-    </div>
+    </>
   );
 }

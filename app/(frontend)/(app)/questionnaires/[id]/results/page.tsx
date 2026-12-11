@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import { aggregateQuestionnaireResults } from "@/lib/questionnaire-results";
 import { fetchAllQuestionnaireResponses } from "@/lib/questionnaire-responses";
@@ -69,8 +68,7 @@ export default async function QuestionnaireResultsPage({
   );
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="questionnaires" />
+    <>
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
           <div className="min-w-0">
@@ -267,6 +265,6 @@ export default async function QuestionnaireResultsPage({
           </section>
         ))}
       </main>
-    </div>
+    </>
   );
 }

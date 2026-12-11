@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
 import { updateRequirementAction } from "../actions";
 import { RequirementForm } from "../requirement-form";
@@ -50,8 +49,7 @@ export default async function EditRequirementPage({
   const boundUpdateAction = updateRequirementAction.bind(null, reqDoc.id);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="requirements" />
+    <>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
         <div>
           <Link
@@ -83,6 +81,6 @@ export default async function EditRequirementPage({
           submitLabel="Save changes"
         />
       </main>
-    </div>
+    </>
   );
 }

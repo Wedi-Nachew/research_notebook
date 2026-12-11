@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppNav } from "@/app/(frontend)/components/app-nav";
 import { Pagination } from "@/app/(frontend)/components/pagination";
 import { parsePageParam } from "@/lib/pagination";
 import { getCurrentUser, getPayloadClient } from "@/lib/payload";
@@ -58,8 +57,7 @@ export default async function FindingsPage({
   }));
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <AppNav user={user} active="findings" />
+    <>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -151,6 +149,6 @@ export default async function FindingsPage({
           />
         </section>
       </main>
-    </div>
+    </>
   );
 }
